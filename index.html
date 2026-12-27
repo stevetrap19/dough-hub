@@ -86,14 +86,6 @@
       align-items: center;
       gap: 8px;
     }
-    .card h3 {
-      margin: 12px 0 6px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--accent);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .row {
@@ -548,266 +540,290 @@
     </section>
   </main>
 
-  <nav class="tabs">
-    <button class="active" data-tab="pizza"><span class="icon">🍕</span>Pizza</button>
-    <button data-tab="loaf"><span class="icon">🍞</span>Loaves</button>
-    <button data-tab="levain"><span class="icon">🫙</span>Levain</button>
-    <button data-tab="recipes"><span class="icon">📋</span>Recipes</button>
-    <button data-tab="log"><span class="icon">📝</span>Log</button>
+  <nav class="tabs" aria-label="Primary sections">
+    <button type="button" class="active" data-tab="pizza"><span class="icon">🍕</span>Pizza</button>
+    <button type="button" class="tab-btn" data-tab="loaf"><span class="icon">🍞</span>Loaves</button>
+    <button type="button" class="tab-btn" data-tab="levain"><span class="icon">🫙</span>Levain</button>
+    <button type="button" class="tab-btn" data-tab="recipes"><span class="icon">📋</span>Recipes</button>
+    <button type="button" class="tab-btn" data-tab="log"><span class="icon">📝</span>Log</button>
   </nav>
 
   <script>
-    const KEY = "dough_hub_pwa_v2";
-    const DEFAULT_LOGS = [
-      {
-        date: "2026-12-26",
-        type: "Round Sourdough Pizza",
-        amb: "70",
-        temp: "",
-        ph: "3.8",
-        bulk: "12 hours",
-        win: "Pass",
-        notes: "15% starter for 12 hr proof resulted in 3.8 pH at 70°F. Action: Reduce back down to 10%."
+    (function () {
+      const KEY = "dough_hub_pwa_v2";
+      const DEFAULT_LOGS = [
+        {
+          date: "2026-12-26",
+          type: "Round Sourdough Pizza",
+          amb: "70",
+          temp: "",
+          ph: "3.8",
+          bulk: "12 hours",
+          win: "Pass",
+          notes: "15% starter for 12 hr proof resulted in 3.8 pH at 70°F. Action: Reduce back down to 10%."
+        }
+      ];
+
+      let state = { logs: DEFAULT_LOGS.slice(), checks: {} };
+      try {
+        const parsed = JSON.parse(localStorage.getItem(KEY) || "null");
+        if (parsed && Array.isArray(parsed.logs)) {
+          state = { logs: parsed.logs, checks: parsed.checks || {} };
+        }
+      } catch (_) {}
+
+      const saveState = () => {
+        try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) {}
+      };
+      const el = (id) => document.getElementById(id);
+      const fmt = (n) => `${Math.round(n).toLocaleString()} g`;
+      const fmt1 = (n) => `${(Math.round(n * 10) / 10).toLocaleString()} g`;
+
+      const RECIPES = {
+        round: [
+          { t: "1. Dissolve & Incorporate", m: "90–100 RPM (~3–4 min)", d: "Add cold water and active starter to bowl; mix to dissolve. Add flour and mix until shaggy.", s: "No dry flour remaining; shaggy mass formed." },
+          { t: "2. Fermentolyse", m: "Rest 30 min (Covered)", d: "Cover bowl and let dough rest 30 minutes to hydrate flour.", s: "30-min rest complete; flour fully hydrated." },
+          { t: "3. Gluten Strengthening", m: "120 RPM (~3–5 min)", d: "Add salt. Mix until smooth. WARNING: Do NOT exceed 130 RPM for >4 min.", s: "Coherent, smooth dough + clean bowl release." },
+          { t: "4. EVOO Incorporation", m: "90–100 RPM (~1–2 min)", d: "Slowly drizzle in 2% EVOO until fully absorbed.", s: "EVOO fully absorbed & dough pulls clean from bowl." },
+          { t: "5. Bulk Fermentation", m: "68–72°F · ~10–12 hrs", d: "Overnight bulk until 50–75% rise. Avoid cold-start 33–42°F dough.", s: "50–75% rise & target pH 4.1–4.4 reached." },
+          { t: "6. Divide & Ball", m: "Bench Rest 15 min", d: "Divide into 300 g / 450 g / 580 g and shape into tight dough balls.", s: "Smooth, taut dough balls sealed at base." },
+          { t: "7. Cold Proof", m: "38–40°F (24–72 hrs)", d: "Place in oiled trays; temper 1.5–2 hrs before stretching.", s: "24–72 hrs complete; tempered before stretching." }
+        ],
+        detroit: [
+          { t: "1. Dissolve & Incorporate", m: "90–100 RPM (~4 min)", d: "Add cold water and starter to bowl to dissolve, then add flour.", s: "Clean incorporation with no dry flour; shaggy mass." },
+          { t: "2. Fermentolyse", m: "Rest 30 min (Covered)", d: "Rest 30 minutes to fully hydrate flour.", s: "Dough relaxed & hydrated." },
+          { t: "3. Gluten Development", m: "120 RPM (~4–5 min)", d: "Add salt. Mix until smooth and elastic (avoid >130 RPM for >4 min).", s: "Bowl release + smooth elastic dough." },
+          { t: "4. EVOO Incorporation", m: "90–100 RPM (~2 min)", d: "Drizzle in 4% EVOO until fully incorporated.", s: "4% EVOO absorbed; pulls cleanly from bowl." },
+          { t: "5. Bulk Fermentation", m: "68–72°F · ~10–12 hrs", d: "Overnight bulk; 2–3 coil folds in first 90 min optional.", s: "Puffy, aerated & target pH 4.15–4.45." },
+          { t: "6. Pan Proofing", m: "Well-Oiled 10×14 Pan", d: "Press gently toward corners, rest 20 min, stretch to edges, proof 2–4 hrs.", s: "Fills 10×14 corners, puffy & bubbly." },
+          { t: "7. Bake Notes", m: "500–550°F (12–15 min)", d: "Cheese to edges for frico crust, spoon sauce racing stripes on top.", s: "Crispy frico edges & golden-brown crust." }
+        ],
+        lean: [
+          { t: "1. Initial Mix", m: "90–100 RPM (~2–3 min)", d: "Dissolve starter in 95% cold water. Add 90% Bread + 10% Whole Wheat flour.", s: "Shaggy, hydrated mass with no dry flour." },
+          { t: "2. Fermentolyse", m: "Rest 30 min (Mixer Off)", d: "Cover bowl and rest 30 minutes before adding salt.", s: "30-min rest complete; flour hydrated." },
+          { t: "3. Salt & Final Mix", m: "120–140 RPM (DDT 76–78°F)", d: "Add salt + remaining 5% reserved water. Mix until strong gluten develops.", s: "Strong gluten / windowpane before overheating." },
+          { t: "4. Coil / Stretch & Folds", m: "Every 30 min (first 1.5–2h)", d: "Transfer to bulk tub; 3–4 sets optional if mixer-led.", s: "Stop folds once dough holds structure." },
+          { t: "5. Bulk Fermentation", m: "Option C: 68–70°F (~10–12h)", d: "Rise 50–75% until airy/domed (~10 hrs w/ whole wheat).", s: "Target pH 4.1–4.55 reached." },
+          { t: "6. Divide & Shape", m: "20–30 min Bench Rest", d: "Divide into two 900 g loaves, preshape boules, final shape into bannetons.", s: "Taut surface tension; holds shape." },
+          { t: "7. Steel + Steam Bake", m: "475–500°F → 450°F", d: "Preheat steel + lava rocks 45–60 min. Steam 15–20 min, then bake uncovered 20–25 min.", s: "Deep caramelized crust & 205–210°F internal." }
+        ],
+        soft: [
+          { t: "1. Initial Mix (No Butter)", m: "100–120 RPM (Low)", d: "Combine flours, whole milk, starter, honey/sugar, and salt.", s: "Shaggy, cohesive mass (2–3 min)." },
+          { t: "2. Gluten Development", m: "150–180 RPM (Med)", d: "Develop gluten before adding butter. No stretch-and-folds required.", s: "Clears bowl sides & early windowpane (4–6 min)." },
+          { t: "3. Butter Incorporation", m: "120–140 RPM (Low-Med)", d: "Add softened, cubed butter in 3–4 additions until emulsified.", s: "Silky, glossy dough; pulls clean (4–5 min)." },
+          { t: "4. Bulk Fermentation", m: "68–72°F (Overnight)", d: "Leave undisturbed in oiled tub ~10–12 hrs.", s: "60–75% rise, puffy dome & bubbly edges." },
+          { t: "5. Divide & Shape", m: "Bench (Unfloured)", d: "Two 900 g pieces. Preshape rounds, rest 20 min, roll tight into greased 9×5\" pans.", s: "Taut surface skin; seams pinched tight." },
+          { t: "6. Final Proof", m: "75–78°F (Warm)", d: "Proof covered in loaf pans until domed above rim.", s: "1–1.5\" above rim; slow poke spring-back (2–3.5 hrs)." },
+          { t: "7. Bake (Soft Crust)", m: "365°F (No Steam)", d: "Lower temp prevents over-browning from milk/honey.", s: "Golden top & 195–202°F internal (32–38 min)." },
+          { t: "8. Post-Bake Finish", m: "Room Temp", d: "Unpan onto wire rack, brush tops with ~15 g melted butter while hot.", s: "Satin-soft crust; cool 90+ min before slicing." }
+        ]
+      };
+
+      function renderSteps(key, containerId) {
+        const target = el(containerId);
+        if (!target) return;
+        target.innerHTML = RECIPES[key].map((s, idx) => {
+          const cid = `${key}_${idx}`;
+          const checked = state.checks[cid] ? "checked" : "";
+          return `<div class="step-item">
+            <input type="checkbox" data-cid="${cid}" ${checked} />
+            <div class="step-body">
+              <strong>${s.t}</strong><span class="step-meta">${s.m}</span>
+              <div>${s.d}</div>
+              <div class="stop-crit">Stop Criteria: ${s.s}</div>
+            </div>
+          </div>`;
+        }).join("");
       }
-    ];
-    let state = JSON.parse(localStorage.getItem(KEY) || "null") || { logs: DEFAULT_LOGS, checks: {} };
-    if (!state.checks) state.checks = {};
 
-    const saveState = () => localStorage.setItem(KEY, JSON.stringify(state));
-    const el = (id) => document.getElementById(id);
-    const fmt = (n) => `${Math.round(n).toLocaleString()} g`;
-    const fmt1 = (n) => `${(Math.round(n * 10) / 10).toLocaleString()} g`;
+      function calcPizza() {
+        const q12 = +el("p12").value || 0;
+        const q14 = +el("p14").value || 0;
+        const q16 = +el("p16").value || 0;
+        const qDet = +el("pDet").value || 0;
+        const pies = q12 + q14 + q16 + qDet;
+        const total = q12 * 300 + q14 * 450 + q16 * 580 + qDet * 720;
+        const hyd = (+el("pHyd").value || 62) / 100;
+        const st = (+el("pStart").value || 10) / 100;
+        const evooPct = total > 0 ? ((q12 * 300 + q14 * 450 + q16 * 580) * 0.02 + qDet * 720 * 0.04) / total : 0.02;
+        const flour = total / (1 + hyd + st + 0.025 + evooPct);
+        const recStarter = flour * st;
 
-    const RECIPES = {
-      round: [
-        { t: "1. Dissolve & Incorporate", m: "90–100 RPM (~3–4 min)", d: "Add cold water and active starter to bowl; mix to dissolve. Add flour and mix until shaggy.", s: "No dry flour remaining; shaggy mass formed." },
-        { t: "2. Fermentolyse", m: "Rest 30 min (Covered)", d: "Cover bowl and let dough rest 30 minutes to hydrate flour.", s: "30-min rest complete; flour fully hydrated." },
-        { t: "3. Gluten Strengthening", m: "120 RPM (~3–5 min)", d: "Add salt. Mix until smooth. WARNING: Do NOT exceed 130 RPM for >4 min.", s: "Coherent, smooth dough + clean bowl release." },
-        { t: "4. EVOO Incorporation", m: "90–100 RPM (~1–2 min)", d: "Slowly drizzle in 2% EVOO until fully absorbed.", s: "EVOO fully absorbed & dough pulls clean from bowl." },
-        { t: "5. Bulk Fermentation", m: "68–72°F · ~10–12 hrs", d: "Overnight bulk until 50–75% rise. Avoid cold-start 33–42°F dough.", s: "50–75% rise & target pH 4.1–4.4 reached." },
-        { t: "6. Divide & Ball", m: "Bench Rest 15 min", d: "Divide into 300 g / 450 g / 580 g and shape into tight dough balls.", s: "Smooth, taut dough balls sealed at base." },
-        { t: "7. Cold Proof", m: "38–40°F (24–72 hrs)", d: "Place in oiled trays; temper 1.5–2 hrs before stretching.", s: "24–72 hrs complete; tempered before stretching." }
-      ],
-      detroit: [
-        { t: "1. Dissolve & Incorporate", m: "90–100 RPM (~4 min)", d: "Add cold water and starter to bowl to dissolve, then add flour.", s: "Clean incorporation with no dry flour; shaggy mass." },
-        { t: "2. Fermentolyse", m: "Rest 30 min (Covered)", d: "Rest 30 minutes to fully hydrate flour.", s: "Dough relaxed & hydrated." },
-        { t: "3. Gluten Development", m: "120 RPM (~4–5 min)", d: "Add salt. Mix until smooth and elastic (avoid >130 RPM for >4 min).", s: "Bowl release + smooth elastic dough." },
-        { t: "4. EVOO Incorporation", m: "90–100 RPM (~2 min)", d: "Drizzle in 4% EVOO until fully incorporated.", s: "4% EVOO absorbed; pulls cleanly from bowl." },
-        { t: "5. Bulk Fermentation", m: "68–72°F · ~10–12 hrs", d: "Overnight bulk; 2–3 coil folds in first 90 min optional.", s: "Puffy, aerated & target pH 4.15–4.45." },
-        { t: "6. Pan Proofing", m: "Well-Oiled 10×14 Pan", d: "Press gently toward corners, rest 20 min, stretch to edges, proof 2–4 hrs.", s: "Fills 10×14 corners, puffy & bubbly." },
-        { t: "7. Bake Notes", m: "500–550°F (12–15 min)", d: "Cheese to edges for frico crust, spoon sauce racing stripes on top.", s: "Crispy frico edges & golden-brown crust." }
-      ],
-      lean: [
-        { t: "1. Initial Mix", m: "90–100 RPM (~2–3 min)", d: "Dissolve starter in 95% cold water. Add 90% Bread + 10% Whole Wheat flour.", s: "Shaggy, hydrated mass with no dry flour." },
-        { t: "2. Fermentolyse", m: "Rest 30 min (Mixer Off)", d: "Cover bowl and rest 30 minutes before adding salt.", s: "30-min rest complete; flour hydrated." },
-        { t: "3. Salt & Final Mix", m: "120–140 RPM (DDT 76–78°F)", d: "Add salt + remaining 5% reserved water. Mix until strong gluten develops.", s: "Strong gluten / windowpane before overheating." },
-        { t: "4. Coil / Stretch & Folds", m: "Every 30 min (first 1.5–2h)", d: "Transfer to bulk tub; 3–4 sets optional if mixer-led.", s: "Stop folds once dough holds structure." },
-        { t: "5. Bulk Fermentation", m: "Option C: 68–70°F (~10–12h)", d: "Rise 50–75% until airy/domed (~10 hrs w/ whole wheat).", s: "Target pH 4.1–4.55 reached." },
-        { t: "6. Divide & Shape", m: "20–30 min Bench Rest", d: "Divide into two 900 g loaves, preshape boules, final shape into bannetons.", s: "Taut surface tension; holds shape." },
-        { t: "7. Steel + Steam Bake", m: "475–500°F → 450°F", d: "Preheat steel + lava rocks 45–60 min. Steam 15–20 min, then bake uncovered 20–25 min.", s: "Deep caramelized crust & 205–210°F internal." }
-      ],
-      soft: [
-        { t: "1. Initial Mix (No Butter)", m: "100–120 RPM (Low)", d: "Combine flours, whole milk, starter, honey/sugar, and salt.", s: "Shaggy, cohesive mass (2–3 min)." },
-        { t: "2. Gluten Development", m: "150–180 RPM (Med)", d: "Develop gluten before adding butter. No stretch-and-folds required.", s: "Clears bowl sides & early windowpane (4–6 min)." },
-        { t: "3. Butter Incorporation", m: "120–140 RPM (Low-Med)", d: "Add softened, cubed butter in 3–4 additions until emulsified.", s: "Silky, glossy dough; pulls clean (4–5 min)." },
-        { t: "4. Bulk Fermentation", m: "68–72°F (Overnight)", d: "Leave undisturbed in oiled tub ~10–12 hrs.", s: "60–75% rise, puffy dome & bubbly edges." },
-        { t: "5. Divide & Shape", m: "Bench (Unfloured)", d: "Two 900 g pieces. Preshape rounds, rest 20 min, roll tight into greased 9×5" pans.", s: "Taut surface skin; seams pinched tight." },
-        { t: "6. Final Proof", m: "75–78°F (Warm)", d: "Proof covered in loaf pans until domed above rim.", s: "1–1.5" above rim; slow poke spring-back (2–3.5 hrs)." },
-        { t: "7. Bake (Soft Crust)", m: "365°F (No Steam)", d: "Lower temp prevents over-browning from milk/honey.", s: "Golden top & 195–202°F internal (32–38 min)." },
-        { t: "8. Post-Bake Finish", m: "Room Temp", d: "Unpan onto wire rack, brush tops with ~15 g melted butter while hot.", s: "Satin-soft crust; cool 90+ min before slicing." }
-      ]
-    };
+        const seed = Math.max(0, +el("pSeed").value || 25);
+        const ratio = Math.max(1, +el("pRatio").value || 2);
+        const levainMake = recStarter + seed;
+        const mother = levainMake / (1 + 2 * ratio);
+        const addEach = mother * ratio;
 
-    function renderSteps(key, containerId) {
-      el(containerId).innerHTML = RECIPES[key].map((s, idx) => {
-        const cid = `${key}_${idx}`;
-        const checked = state.checks[cid] ? "checked" : "";
-        return `<div class="step-item">
-          <input type="checkbox" data-cid="${cid}" ${checked} />
-          <div class="step-body">
-            <strong>${s.t}</strong><span class="step-meta">${s.m}</span>
-            <div>${s.d}</div>
-            <div class="stop-crit">Stop Criteria: ${s.s}</div>
-          </div>
-        </div>`;
-      }).join("");
-    }
+        el("pTotal").textContent = fmt(total);
+        el("pSauce").textContent = `${(pies / 6).toFixed(2)}×`;
+        el("pFlour").textContent = fmt(flour);
+        el("pWater").textContent = fmt(flour * hyd);
+        el("pLevain").textContent = fmt(recStarter);
+        el("pSalt").textContent = fmt1(flour * 0.025);
+        el("pEvoo").textContent = fmt1(flour * evooPct);
 
-    function calcPizza() {
-      const q12 = +el("p12").value || 0;
-      const q14 = +el("p14").value || 0;
-      const q16 = +el("p16").value || 0;
-      const qDet = +el("pDet").value || 0;
-      const pies = q12 + q14 + q16 + qDet;
-      const total = q12 * 300 + q14 * 450 + q16 * 580 + qDet * 720;
-      const hyd = (+el("pHyd").value || 62) / 100;
-      const st = (+el("pStart").value || 10) / 100;
-      const evooPct = total > 0 ? ((q12*300 + q14*450 + q16*580)*0.02 + qDet*720*0.04) / total : 0.02;
-      const flour = total / (1 + hyd + st + 0.025 + evooPct);
-      const recStarter = flour * st;
+        el("pRecStarter").textContent = fmt1(recStarter);
+        el("pLevainMake").textContent = fmt1(levainMake);
+        el("pMotherPull").textContent = fmt1(mother);
+        el("pFeedEach").textContent = `${fmt1(addEach)} ea`;
 
-      const seed = Math.max(0, +el("pSeed").value || 25);
-      const ratio = Math.max(1, +el("pRatio").value || 2);
-      const levainMake = recStarter + seed;
-      const mother = levainMake / (1 + 2 * ratio);
-      const addEach = mother * ratio;
+        const mult = pies / 6;
+        el("sTom").textContent = `${(28 * mult).toFixed(1)} oz`;
+        el("sGarlic").textContent = fmt1(16 * mult);
+        el("sSalt").textContent = fmt1(8 * mult);
+        el("sBasil").textContent = `${Math.round(6 * mult * 10) / 10} leaves`;
+      }
 
-      el("pTotal").textContent = fmt(total);
-      el("pSauce").textContent = `${(pies / 6).toFixed(2)}×`;
-      el("pFlour").textContent = fmt(flour);
-      el("pWater").textContent = fmt(flour * hyd);
-      el("pLevain").textContent = fmt(recStarter);
-      el("pSalt").textContent = fmt1(flour * 0.025);
-      el("pEvoo").textContent = fmt1(flour * evooPct);
+      function calcLoaf() {
+        const leanDough = (+el("lLeanQty").value || 0) * 900;
+        const softDough = (+el("lSoftQty").value || 0) * 900;
+        const st = (+el("lStart").value || 10) / 100;
+        const leanSt = (leanDough / (1 + 0.68 + st + 0.023)) * st;
+        const softSt = (softDough / (1 + 0.60 + st + 0.08 + 0.035 + 0.021)) * st;
+        const totalSt = leanSt + softSt;
 
-      el("pRecStarter").textContent = fmt1(recStarter);
-      el("pLevainMake").textContent = fmt1(levainMake);
-      el("pMotherPull").textContent = fmt1(mother);
-      el("pFeedEach").textContent = `${fmt1(addEach)} ea`;
+        const seed = Math.max(0, +el("lSeed").value || 25);
+        const ratio = Math.max(1, +el("lRatio").value || 2);
+        const levainMake = totalSt + seed;
+        const mother = levainMake / (1 + 2 * ratio);
+        const addEach = mother * ratio;
 
-      const mult = pies / 6;
-      el("sTom").textContent = `${(28 * mult).toFixed(1)} oz`;
-      el("sGarlic").textContent = fmt1(16 * mult);
-      el("sSalt").textContent = fmt1(8 * mult);
-      el("sBasil").textContent = `${Math.round(6 * mult * 10) / 10} leaves`;
-    }
+        el("lTotal").textContent = fmt(leanDough + softDough);
+        el("lStarterSum").textContent = fmt1(totalSt);
+        el("lLeanStarter").textContent = fmt1(leanSt);
+        el("lSoftStarter").textContent = fmt1(softSt);
+        el("lLevainMake").textContent = fmt1(levainMake);
+        el("lMotherPull").textContent = fmt1(mother);
+        el("lFeedEach").textContent = `${fmt1(addEach)} ea`;
+      }
 
-    function calcLoaf() {
-      const leanDough = (+el("lLeanQty").value || 0) * 900;
-      const softDough = (+el("lSoftQty").value || 0) * 900;
-      const st = (+el("lStart").value || 10) / 100;
-      const leanSt = (leanDough / (1 + 0.68 + st + 0.023)) * st;
-      const softSt = (softDough / (1 + 0.60 + st + 0.08 + 0.035 + 0.021)) * st;
-      const totalSt = leanSt + softSt;
+      function calcLevain() {
+        const need = Math.max(0, +el("lvNeed").value || 0);
+        const seed = Math.max(0, +el("lvSeed").value || 0);
+        const ratio = Math.max(1, +el("lvRatio").value || 2);
+        const targetTotal = need + seed;
+        const mother = targetTotal / (1 + 2 * ratio);
+        const addEach = mother * ratio;
+        const excess = Math.max(0, targetTotal - need - seed);
 
-      const seed = Math.max(0, +el("lSeed").value || 25);
-      const ratio = Math.max(1, +el("lRatio").value || 2);
-      const levainMake = totalSt + seed;
-      const mother = levainMake / (1 + 2 * ratio);
-      const addEach = mother * ratio;
+        el("lvMother").textContent = fmt1(mother);
+        el("lvFlour").textContent = fmt1(addEach);
+        el("lvWater").textContent = fmt1(addEach);
+        el("lvTotal").textContent = fmt1(targetTotal);
+        el("lvDiscard").textContent = fmt1(excess);
+      }
 
-      el("lTotal").textContent = fmt(leanDough + softDough);
-      el("lStarterSum").textContent = fmt1(totalSt);
-      el("lLeanStarter").textContent = fmt1(leanSt);
-      el("lSoftStarter").textContent = fmt1(softSt);
-      el("lLevainMake").textContent = fmt1(levainMake);
-      el("lMotherPull").textContent = fmt1(mother);
-      el("lFeedEach").textContent = `${fmt1(addEach)} ea`;
-    }
+      function calcCrackers() {
+        const m = Math.max(0, +el("crMult").value || 1);
+        el("crDisc").textContent = fmt(200 * m);
+        el("crCheese").textContent = fmt(115 * m);
+        el("crFlour").textContent = fmt(60 * m);
+        el("crFat").textContent = fmt(28 * m);
+        el("crSalt").textContent = fmt1(4 * m);
+        el("crPap").textContent = fmt1(2 * m);
+      }
 
-    function calcLevain() {
-      const need = Math.max(0, +el("lvNeed").value || 0);
-      const seed = Math.max(0, +el("lvSeed").value || 0);
-      const ratio = Math.max(1, +el("lvRatio").value || 2);
-      const targetTotal = need + seed;
-      const mother = targetTotal / (1 + 2 * ratio);
-      const addEach = mother * ratio;
-      const excess = Math.max(0, targetTotal - need - seed);
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
 
-      el("lvMother").textContent = fmt1(mother);
-      el("lvFlour").textContent = fmt1(addEach);
-      el("lvWater").textContent = fmt1(addEach);
-      el("lvTotal").textContent = fmt1(targetTotal);
-      el("lvDiscard").textContent = fmt1(excess);
-    }
+      function renderLogs() {
+        el("logList").innerHTML = state.logs.slice().reverse().map(l =>
+          `<div class="log-item"><strong>${escapeHtml(l.type)}</strong> · ${escapeHtml(l.date)}<br/>Ambient: ${escapeHtml(l.amb || "—")}°F · Mix: ${escapeHtml(l.temp || "—")}°F · Bulk: ${escapeHtml(l.bulk || "—")} · pH: ${escapeHtml(l.ph || "—")} · ${escapeHtml(l.win)}${l.notes ? `<div class="muted" style="margin-top:4px;">${escapeHtml(l.notes)}</div>` : ""}</div>`
+        ).join("");
+      }
 
-    function calcCrackers() {
-      const m = Math.max(0, +el("crMult").value || 1);
-      el("crDisc").textContent = fmt(200 * m);
-      el("crCheese").textContent = fmt(115 * m);
-      el("crFlour").textContent = fmt(60 * m);
-      el("crFat").textContent = fmt(28 * m);
-      el("crSalt").textContent = fmt1(4 * m);
-      el("crPap").textContent = fmt1(2 * m);
-    }
+      let timerSec = 10 * 3600;
+      let timerId = null;
+      function updateTimerText() {
+        const h = String(Math.floor(timerSec / 3600)).padStart(2, "0");
+        const m = String(Math.floor((timerSec % 3600) / 60)).padStart(2, "0");
+        const s = String(timerSec % 60).padStart(2, "0");
+        el("timerDisplay").textContent = `${h}:${m}:${s}`;
+      }
+      el("timerStart").addEventListener("click", () => {
+        if (timerId) { clearInterval(timerId); timerId = null; el("timerStart").textContent = "Resume"; return; }
+        el("timerStart").textContent = "Pause";
+        timerId = setInterval(() => {
+          if (timerSec > 0) { timerSec--; updateTimerText(); }
+          else { clearInterval(timerId); timerId = null; el("timerStart").textContent = "Done!"; }
+        }, 1000);
+      });
+      el("timer12").addEventListener("click", () => { clearInterval(timerId); timerId = null; timerSec = 12 * 3600; el("timerStart").textContent = "Start 12h"; updateTimerText(); });
+      el("timerReset").addEventListener("click", () => { clearInterval(timerId); timerId = null; timerSec = 10 * 3600; el("timerStart").textContent = "Start 10h"; updateTimerText(); });
 
-    function renderLogs() {
-      el("logList").innerHTML = state.logs.slice().reverse().map(l =>
-        `<div class="log-item"><strong>${l.type}</strong> · ${l.date}<br/>Ambient: ${l.amb || "—"}°F · Mix: ${l.temp || "—"}°F · Bulk: ${l.bulk || "—"} · pH: ${l.ph || "—"} · ${l.win}${l.notes ? `<div class="muted" style="margin-top:4px;">${l.notes}</div>` : ""}</div>`
-      ).join("");
-    }
-
-    // Timer
-    let timerSec = 10 * 3600;
-    let timerId = null;
-    function updateTimerText() {
-      const h = String(Math.floor(timerSec / 3600)).padStart(2, "0");
-      const m = String(Math.floor((timerSec % 3600) / 60)).padStart(2, "0");
-      const s = String(timerSec % 60).padStart(2, "0");
-      el("timerDisplay").textContent = `${h}:${m}:${s}`;
-    }
-    el("timerStart").addEventListener("click", () => {
-      if (timerId) { clearInterval(timerId); timerId = null; el("timerStart").textContent = "Resume"; return; }
-      el("timerStart").textContent = "Pause";
-      timerId = setInterval(() => {
-        if (timerSec > 0) { timerSec--; updateTimerText(); }
-        else { clearInterval(timerId); timerId = null; el("timerStart").textContent = "Done!"; }
-      }, 1000);
-    });
-    el("timer12").addEventListener("click", () => { clearInterval(timerId); timerId = null; timerSec = 12 * 3600; el("timerStart").textContent = "Start 12h"; updateTimerText(); });
-    el("timerReset").addEventListener("click", () => { clearInterval(timerId); timerId = null; timerSec = 10 * 3600; el("timerStart").textContent = "Start 10h"; updateTimerText(); });
-
-    // Tabs
-    document.querySelectorAll("nav.tabs button").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("nav.tabs button").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
+      function switchTab(tabName) {
+        const panel = el("tab-" + tabName);
+        if (!panel) return;
+        document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
         document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
-        el("tab-" + btn.dataset.tab).classList.remove("hidden");
+        panel.classList.remove("hidden");
         window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      const navEl = document.querySelector("nav.tabs");
+      navEl.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-tab]");
+        if (btn) switchTab(btn.dataset.tab);
       });
-    });
 
-    // Presets
-    document.querySelectorAll("button[data-lv]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("button[data-lv]").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        el("lvNeed").value = btn.dataset.lv;
-        calcLevain();
+      document.querySelectorAll("button[data-lv]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("button[data-lv]").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          el("lvNeed").value = btn.dataset.lv;
+          calcLevain();
+        });
       });
-    });
 
-    document.querySelectorAll("input[type='number']").forEach(i => {
-      i.addEventListener("input", () => { calcPizza(); calcLoaf(); calcLevain(); calcCrackers(); });
-    });
-
-    el("saveLog").addEventListener("click", () => {
-      state.logs.push({
-        date: new Date().toISOString().slice(0, 10),
-        type: el("logType").value,
-        amb: el("logAmb").value,
-        temp: el("logTemp").value,
-        bulk: el("logBulk").value,
-        ph: el("logPh").value,
-        win: el("logWin").value,
-        notes: el("logNotes").value
+      document.querySelectorAll("input[type='number']").forEach(i => {
+        i.addEventListener("input", () => { calcPizza(); calcLoaf(); calcLevain(); calcCrackers(); });
       });
-      saveState();
-      el("logAmb").value = ""; el("logTemp").value = ""; el("logBulk").value = ""; el("logPh").value = ""; el("logNotes").value = "";
-      renderLogs();
-    });
 
-    el("exportCsv").addEventListener("click", () => {
-      const headers = ["Date","Recipe","Ambient Temp","Post-Mix Temp","Bulk Time","Final pH","Windowpane","Notes"];
-      const rows = state.logs.map(l => [l.date, l.type, l.amb||"", l.temp||"", l.bulk||"", l.ph||"", l.win||"", (l.notes||"").replace(/"/g,'""')].map(v => `"${v}"`).join(","));
-      const csv = [headers.join(","), ...rows].join("\n");
-      const blob = new Blob([csv], { type: "text/csv" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "dough-hub-bake-log.csv";
-      a.click();
-    });
+      el("saveLog").addEventListener("click", () => {
+        state.logs.push({
+          date: new Date().toISOString().slice(0, 10),
+          type: el("logType").value,
+          amb: el("logAmb").value,
+          temp: el("logTemp").value,
+          bulk: el("logBulk").value,
+          ph: el("logPh").value,
+          win: el("logWin").value,
+          notes: el("logNotes").value
+        });
+        saveState();
+        el("logAmb").value = ""; el("logTemp").value = ""; el("logBulk").value = ""; el("logPh").value = ""; el("logNotes").value = "";
+        renderLogs();
+      });
 
-    // Init
-    renderSteps("round", "steps-round");
-    renderSteps("detroit", "steps-detroit");
-    renderSteps("lean", "steps-lean");
-    renderSteps("soft", "steps-soft");
-    document.querySelectorAll("input[data-cid]").forEach(cb => {
-      cb.addEventListener("change", () => { state.checks[cb.dataset.cid] = cb.checked; saveState(); });
-    });
-    calcPizza(); calcLoaf(); calcLevain(); calcCrackers(); renderLogs(); updateTimerText();
+      el("exportCsv").addEventListener("click", () => {
+        const headers = ["Date","Recipe","Ambient Temp","Post-Mix Temp","Bulk Time","Final pH","Windowpane","Notes"];
+        const rows = state.logs.map(l => [l.date, l.type, l.amb||"", l.temp||"", l.bulk||"", l.ph||"", l.win||"", (l.notes||"").replace(/"/g,'""')].map(v => `"${v}"`).join(","));
+        const csv = [headers.join(","), ...rows].join("
+");
+        const blob = new Blob([csv], { type: "text/csv" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "dough-hub-bake-log.csv";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+
+      renderSteps("round", "steps-round");
+      renderSteps("detroit", "steps-detroit");
+      renderSteps("lean", "steps-lean");
+      renderSteps("soft", "steps-soft");
+      document.querySelectorAll("input[data-cid]").forEach(cb => {
+        cb.addEventListener("change", () => { state.checks[cb.dataset.cid] = cb.checked; saveState(); });
+      });
+      calcPizza(); calcLoaf(); calcLevain(); calcCrackers(); renderLogs(); updateTimerText();
+    })();
   </script>
 </body>
 </html>
