@@ -6,7 +6,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Dough Hub</title>
+  <link rel="apple-touch-icon" href="icon.png" />
+  <link rel="icon" type="image/png" href="icon.png" />
+  <title>CrumbLogic</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -55,6 +57,11 @@
       color: #0f172a; font-weight: 800; font-size: 16px;
       display: flex; align-items: center; justify-content: center;
       box-shadow: 0 2px 10px rgba(245, 158, 11, 0.35);
+    }
+    .logo-img {
+      width: 32px; height: 32px; border-radius: 8px;
+      object-fit: cover; display: block;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
     }
     header h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
     .badge {
@@ -113,6 +120,54 @@
       outline: none;
       border-color: var(--accent);
     }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 2px;
+    }
+    .stepper input.num {
+      width: 58px;
+      border: none;
+      background: transparent;
+      text-align: center;
+      padding: 6px 2px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .stepper button.step-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: none;
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+    }
+    .stepper button.step-btn:active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
     input.num {
       width: 88px;
       text-align: right;
@@ -318,9 +373,9 @@
 <body>
   <header>
     <div class="brand">
-      <div class="logo">DH</div>
+      <img src="icon.png" alt="CrumbLogic" class="logo-img" />
       <div>
-        <h1>Dough Hub</h1>
+        <h1>CrumbLogic</h1>
       </div>
     </div>
     <span class="badge">68–72°F · 10% Starter</span>
@@ -331,12 +386,12 @@
     <section id="tab-pizza" class="tab-panel">
       <div class="card">
         <h2>Pizza Master — Order &amp; Dough</h2>
-        <div class="row"><label>12" Pizza Ball (300 g)</label><input class="num" type="number" id="p12" min="0" value="0" /></div>
-        <div class="row"><label>14" Pizza Ball (450 g)</label><input class="num" type="number" id="p14" min="0" value="4" /></div>
-        <div class="row"><label>16" Pizza Ball (580 g)</label><input class="num" type="number" id="p16" min="0" value="0" /></div>
-        <div class="row"><label>Detroit 10×14 Pan (720 g)</label><input class="num" type="number" id="pDet" min="0" value="1" /></div>
-        <div class="row"><label>Round Hydration %</label><input class="num" type="number" id="pHyd" step="0.5" value="62" /></div>
-        <div class="row"><label>Active Starter % (Overnight)</label><input class="num" type="number" id="pStart" step="0.5" value="10" /></div>
+        <div class="row"><label>12" Pizza Ball (300 g)</label><div class="stepper"><button type="button" class="step-btn" data-dir="-1" aria-label="Decrease">−</button><input class="num" type="number" id="p12" min="0" value="0" /><button type="button" class="step-btn" data-dir="1" aria-label="Increase">+</button></div></div>
+        <div class="row"><label>14" Pizza Ball (450 g)</label><div class="stepper"><button type="button" class="step-btn" data-dir="-1" aria-label="Decrease">−</button><input class="num" type="number" id="p14" min="0" value="4" /><button type="button" class="step-btn" data-dir="1" aria-label="Increase">+</button></div></div>
+        <div class="row"><label>16" Pizza Ball (580 g)</label><div class="stepper"><button type="button" class="step-btn" data-dir="-1" aria-label="Decrease">−</button><input class="num" type="number" id="p16" min="0" value="0" /><button type="button" class="step-btn" data-dir="1" aria-label="Increase">+</button></div></div>
+        <div class="row"><label>Detroit 10×14 Pan (720 g)</label><div class="stepper"><button type="button" class="step-btn" data-dir="-1" aria-label="Decrease">−</button><input class="num" type="number" id="pDet" min="0" value="1" /><button type="button" class="step-btn" data-dir="1" aria-label="Increase">+</button></div></div>
+        <div class="row"><label>Round Hydration %</label><div class="stepper"><button type="button" class="step-btn" data-dir="-1" aria-label="Decrease">−</button><input class="num" type="number" id="pHyd" step="0.5" value="62" /><button type="button" class="step-btn" data-dir="1" aria-label="Increase">+</button></div></div>
+        <div class="row"><label>Active Starter % (Overnight)</label><div class="stepper"><button type="button" class="step-btn" data-dir="-1" aria-label="Decrease">−</button><input class="num" type="number" id="pStart" step="0.5" value="10" /><button type="button" class="step-btn" data-dir="1" aria-label="Increase">+</button></div></div>
       </div>
 
       <div class="grid-2">
@@ -346,8 +401,8 @@
 
       <div class="card">
         <h2>Starter &amp; Mother Prep (Auto-Calc)</h2>
-        <div class="row"><label>Seed Buffer to Keep (g)</label><input class="num" type="number" id="pSeed" min="5" value="25" /></div>
-        <div class="row"><label>Feed Ratio (1:X:X)</label><input class="num" type="number" id="pRatio" min="1" step="0.5" value="2" /></div>
+        <div class="row"><label>Seed Buffer to Keep (g)</label><div class="stepper"><button type="button" class="step-btn" data-dir="-1" aria-label="Decrease">−</button><input class="num" type="number" id="pSeed" min="5" value="25" /><button type="button" class="step-btn" data-dir="1" aria-label="Increase">+</button></div></div>
+        <div class="row"><label>Feed Ratio (1:X:X)</label><div class="stepper"><button type="button" class="step-btn" data-dir="-1" aria-label="Decrease">−</button><input class="num" type="number" id="pRatio" min="1" step="0.5" value="2" /><button type="button" class="step-btn" data-dir="1" aria-label="Increase">+</button></div></div>
         <div class="row"><label>Active Starter in Recipe</label><span class="val" id="pRecStarter">—</span></div>
         <div class="row"><label>Total Levain to Make</label><span class="val" id="pLevainMake" style="color:var(--accent)">—</span></div>
         <div class="row"><label>Mother Starter to Pull</label><span class="val" id="pMotherPull">—</span></div>
@@ -377,9 +432,9 @@
     <section id="tab-loaf" class="tab-panel hidden">
       <div class="card">
         <h2>Loaf Master — 2-Loaf Hub</h2>
-        <div class="row"><label>Lean Sourdough (900 g ea)</label><input class="num" type="number" id="lLeanQty" min="0" value="2" /></div>
-        <div class="row"><label>Soft Enriched (900 g ea)</label><input class="num" type="number" id="lSoftQty" min="0" value="2" /></div>
-        <div class="row"><label>Starter % (Baseline)</label><input class="num" type="number" id="lStart" step="0.5" value="10" /></div>
+        <div class="row"><label>Lean Sourdough (900 g ea)</label><div class="stepper"><button type="button" class="step-btn" data-dir="-1" aria-label="Decrease">−</button><input class="num" type="number" id="lLeanQty" min="0" value="2" /><button type="button" class="step-btn" data-dir="1" aria-label="Increase">+</button></div></div>
+        <div class="row"><label>Soft Enriched (900 g ea)</label><div class="stepper"><button type="button" class="step-btn" data-dir="-1" aria-label="Decrease">−</button><input class="num" type="number" id="lSoftQty" min="0" value="2" /><button type="button" class="step-btn" data-dir="1" aria-label="Increase">+</button></div></div>
+        <div class="row"><label>Starter % (Baseline)</label><div class="stepper"><button type="button" class="step-btn" data-dir="-1" aria-label="Decrease">−</button><input class="num" type="number" id="lStart" step="0.5" value="10" /><button type="button" class="step-btn" data-dir="1" aria-label="Increase">+</button></div></div>
       </div>
 
       <div class="grid-2">
@@ -389,8 +444,8 @@
 
       <div class="card">
         <h2>Starter &amp; Mother Prep (Auto-Calc)</h2>
-        <div class="row"><label>Seed Buffer to Keep (g)</label><input class="num" type="number" id="lSeed" min="5" value="25" /></div>
-        <div class="row"><label>Feed Ratio (1:X:X)</label><input class="num" type="number" id="lRatio" min="1" step="0.5" value="2" /></div>
+        <div class="row"><label>Seed Buffer to Keep (g)</label><div class="stepper"><button type="button" class="step-btn" data-dir="-1" aria-label="Decrease">−</button><input class="num" type="number" id="lSeed" min="5" value="25" /><button type="button" class="step-btn" data-dir="1" aria-label="Increase">+</button></div></div>
+        <div class="row"><label>Feed Ratio (1:X:X)</label><div class="stepper"><button type="button" class="step-btn" data-dir="-1" aria-label="Decrease">−</button><input class="num" type="number" id="lRatio" min="1" step="0.5" value="2" /><button type="button" class="step-btn" data-dir="1" aria-label="Increase">+</button></div></div>
         <div class="row"><label>Lean Loaf Starter</label><span class="val" id="lLeanStarter">—</span></div>
         <div class="row"><label>Soft Enriched Starter</label><span class="val" id="lSoftStarter">—</span></div>
         <div class="row"><label>Total Levain to Make</label><span class="val" id="lLevainMake" style="color:var(--accent)">—</span></div>
@@ -402,7 +457,7 @@
         <h2>Bake Methods</h2>
         <div class="guardrail">
           <strong>Lean Sourdough (90/10 BF/WW · 68% Hydr):</strong> Baking steel + lava rock steam at 475–500°F (preheat 45–60 min), 20 min steam, then 20–25 min uncovered at 450°F (205–210°F internal).<br /><br />
-          <strong>Soft Enriched (90/10 BF/AP · 60% Milk · 8% Butter):</strong> 9×5" or 10×5" loaf pan, 365°F no steam, pull at 195–202°F (~32–38 min), brush with ~15 g melted butter while hot.
+          <strong>Freestanding Enriched (90/10 BF/AP · 60% Milk · 8% Butter):</strong> Stitch tightly into batards, cold-proof 12–24 hrs in rice-floured bannetons, steel + steam at 435°F (15 min steam + 20–25 min uncovered), pull at 195–202°F.
         </div>
       </div>
     </section>
@@ -417,9 +472,9 @@
           <button class="chip" data-lv="136">5-Pie Night (136g)</button>
           <button class="chip" data-lv="340">Big Bake (340g)</button>
         </div>
-        <div class="row"><label>Levain Needed (g)</label><input class="num" type="number" id="lvNeed" min="10" value="200" /></div>
-        <div class="row"><label>Seed Buffer to Keep (g)</label><input class="num" type="number" id="lvSeed" min="5" value="25" /></div>
-        <div class="row"><label>Feed Ratio (1:X:X)</label><input class="num" type="number" id="lvRatio" min="1" step="0.5" value="2" /></div>
+        <div class="row"><label>Levain Needed (g)</label><div class="stepper"><button type="button" class="step-btn" data-dir="-1" aria-label="Decrease">−</button><input class="num" type="number" id="lvNeed" min="10" value="200" /><button type="button" class="step-btn" data-dir="1" aria-label="Increase">+</button></div></div>
+        <div class="row"><label>Seed Buffer to Keep (g)</label><div class="stepper"><button type="button" class="step-btn" data-dir="-1" aria-label="Decrease">−</button><input class="num" type="number" id="lvSeed" min="5" value="25" /><button type="button" class="step-btn" data-dir="1" aria-label="Increase">+</button></div></div>
+        <div class="row"><label>Feed Ratio (1:X:X)</label><div class="stepper"><button type="button" class="step-btn" data-dir="-1" aria-label="Decrease">−</button><input class="num" type="number" id="lvRatio" min="1" step="0.5" value="2" /><button type="button" class="step-btn" data-dir="1" aria-label="Increase">+</button></div></div>
       </div>
 
       <div class="card">
@@ -483,7 +538,7 @@
       </div>
 
       <div class="card">
-        <h2>Soft Enriched Bread (2-Loaf Batch)</h2>
+        <h2>Freestanding Enriched Bread (2-Loaf Batch)</h2>
         <details>
           <summary>8-Step Protocol &amp; Stop Criteria</summary>
           <div id="steps-soft"></div>
@@ -492,7 +547,7 @@
 
       <div class="card">
         <h2>Discard Cheese Crackers (Scalable)</h2>
-        <div class="row"><label>Batch Multiplier (1× = 1 sheet)</label><input class="num" type="number" id="crMult" min="0.5" step="0.5" value="1" /></div>
+        <div class="row"><label>Batch Multiplier (1× = 1 sheet)</label><div class="stepper"><button type="button" class="step-btn" data-dir="-1" aria-label="Decrease">−</button><input class="num" type="number" id="crMult" min="0.5" step="0.5" value="1" /><button type="button" class="step-btn" data-dir="1" aria-label="Increase">+</button></div></div>
         <div class="row"><label>Sourdough Discard (100% hydr.)</label><span class="val" id="crDisc">200 g</span></div>
         <div class="row"><label>Sharp Cheddar (shredded)</label><span class="val" id="crCheese">115 g</span></div>
         <div class="row"><label>All-Purpose Flour</label><span class="val" id="crFlour">60 g</span></div>
@@ -512,7 +567,7 @@
               <option>Round Sourdough Pizza</option>
               <option>Detroit Style 10×14</option>
               <option>Lean Sourdough Bread</option>
-              <option>Soft Enriched Bread</option>
+              <option>Freestanding Enriched Bread</option>
             </select>
           </div>
           <div><label>Ambient Temp (°F)</label><input type="number" id="logAmb" placeholder="70" /></div>
@@ -612,9 +667,9 @@
           { t: "2. Gluten Development", m: "150–180 RPM (Med)", d: "Develop gluten before adding butter. No stretch-and-folds required.", s: "Clears bowl sides & early windowpane (4–6 min)." },
           { t: "3. Butter Incorporation", m: "120–140 RPM (Low-Med)", d: "Add softened, cubed butter in 3–4 additions until emulsified.", s: "Silky, glossy dough; pulls clean (4–5 min)." },
           { t: "4. Bulk Fermentation", m: "68–72°F (Overnight)", d: "Leave undisturbed in oiled tub ~10–12 hrs.", s: "60–75% rise, puffy dome & bubbly edges." },
-          { t: "5. Divide & Shape", m: "Bench (Unfloured)", d: "Two 900 g pieces. Preshape rounds, rest 20 min, roll tight into greased 9×5\" pans.", s: "Taut surface skin; seams pinched tight." },
-          { t: "6. Final Proof", m: "75–78°F (Warm)", d: "Proof covered in loaf pans until domed above rim.", s: "1–1.5\" above rim; slow poke spring-back (2–3.5 hrs)." },
-          { t: "7. Bake (Soft Crust)", m: "365°F (No Steam)", d: "Lower temp prevents over-browning from milk/honey.", s: "Golden top & 195–202°F internal (32–38 min)." },
+          { t: "5. Divide & Shape (Batard)", m: "Bench (Lightly Floured)", d: "Two 900 g pieces. Preshape rounds, rest 20 min, stitch tightly into batards and dust bannetons heavily with rice flour.", s: "Taut surface tension; holds batard height." },
+          { t: "6. Cold Retard", m: "38–40°F (12–24 hrs)", d: "Cold-proof overnight so butter firms up for clean, shallow scoring.", s: "Firmed dough; shallow ear score holds shape." },
+          { t: "7. Steel + Steam Bake", m: "435°F (15m steam + 20–25m)", d: "Cooler than lean bake so milk/honey don't scorch.", s: "Golden crust & 195–202°F internal." },
           { t: "8. Post-Bake Finish", m: "Room Temp", d: "Unpan onto wire rack, brush tops with ~15 g melted butter while hot.", s: "Satin-soft crust; cool 90+ min before slicing." }
         ]
       };
@@ -781,6 +836,22 @@
         });
       });
 
+
+      document.addEventListener("click", (e) => {
+        const btn = e.target.closest("button.step-btn");
+        if (!btn) return;
+        const wrap = btn.closest(".stepper");
+        const input = wrap ? wrap.querySelector("input[type='number']") : null;
+        if (!input) return;
+        const dir = Number(btn.dataset.dir) || 0;
+        const step = parseFloat(input.step) || 1;
+        const min = input.min !== "" ? parseFloat(input.min) : -Infinity;
+        const cur = parseFloat(input.value) || 0;
+        const next = Math.max(min, Math.round((cur + dir * step) * 100) / 100);
+        input.value = next;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+
       document.querySelectorAll("input[type='number']").forEach(i => {
         i.addEventListener("input", () => { calcPizza(); calcLoaf(); calcLevain(); calcCrackers(); });
       });
@@ -809,7 +880,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = "dough-hub-bake-log.csv";
+        a.download = "crumblogic-bake-log.csv";
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       });
