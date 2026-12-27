@@ -6,8 +6,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#0f172a" />
-  <link rel="apple-touch-icon" href="icon.png" />
-  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" href="CrumbLogic%20Logo.png" />
+  <link rel="icon" type="image/png" href="CrumbLogic%20Logo.png" />
   <title>CrumbLogic</title>
   <style>
     :root {
@@ -367,13 +367,86 @@
       background: var(--accent-soft);
     }
     .hidden { display: none; }
+
+    .sub-hint {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+    .pct-tag {
+      font-size: 10.5px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      border-radius: 999px;
+      padding: 1px 6px;
+      margin-left: 6px;
+      font-weight: 600;
+      vertical-align: middle;
+    }
+    .prog-bar-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 6px 0 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .prog-track {
+      flex: 1;
+      height: 6px;
+      background: var(--surface-3);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .prog-fill {
+      height: 100%;
+      background: var(--ok);
+      width: 0%;
+      transition: width 0.2s ease;
+    }
+    .mini-btn {
+      background: var(--surface-2);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mini-btn.danger {
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.35);
+      background: rgba(239, 68, 68, 0.12);
+    }
+    .log-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .eta-box {
+      text-align: center;
+      font-size: 12px;
+      color: #cbd5e1;
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      margin-bottom: 8px;
+    }
+
     .val { font-variant-numeric: tabular-nums; font-weight: 700; color: #f8fafc; }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">
-      <img src="icon.png" alt="CrumbLogic" class="logo-img" />
+      <img src="CrumbLogic%20Logo.png" alt="CrumbLogic" class="logo-img" />
       <div>
         <h1>CrumbLogic</h1>
       </div>
@@ -386,6 +459,12 @@
     <section id="tab-pizza" class="tab-panel">
       <div class="card">
         <h2>Pizza Master — Order &amp; Dough</h2>
+        <div class="preset-row" id="pizzaPresets">
+          <button type="button" class="chip" data-preset="clear">Clear (0)</button>
+          <button type="button" class="chip" data-preset="2x14">2× 14" Pies</button>
+          <button type="button" class="chip" data-preset="4x14_det">4× 14" + 1 Detroit</button>
+          <button type="button" class="chip" data-preset="party">6× 14" Night</button>
+        </div>
         <div class="row"><label>12" Pizza Ball (300 g)</label><div class="stepper"><button type="button" class="step-btn" data-dir="-1" aria-label="Decrease">−</button><input class="num" type="number" id="p12" min="0" value="0" /><button type="button" class="step-btn" data-dir="1" aria-label="Increase">+</button></div></div>
         <div class="row"><label>14" Pizza Ball (450 g)</label><div class="stepper"><button type="button" class="step-btn" data-dir="-1" aria-label="Decrease">−</button><input class="num" type="number" id="p14" min="0" value="0" /><button type="button" class="step-btn" data-dir="1" aria-label="Increase">+</button></div></div>
         <div class="row"><label>16" Pizza Ball (580 g)</label><div class="stepper"><button type="button" class="step-btn" data-dir="-1" aria-label="Decrease">−</button><input class="num" type="number" id="p16" min="0" value="0" /><button type="button" class="step-btn" data-dir="1" aria-label="Increase">+</button></div></div>
@@ -411,11 +490,11 @@
 
       <div class="card">
         <h2>Combined Pizza Ingredients</h2>
-        <div class="row"><label>Bread Flour (100%)</label><span class="val" id="pFlour">—</span></div>
-        <div class="row"><label>Water (Cold 50–55°F)</label><span class="val" id="pWater">—</span></div>
-        <div class="row"><label>Active Sourdough Starter</label><span class="val" id="pLevain">—</span></div>
-        <div class="row"><label>Fine Sea Salt (2.5%)</label><span class="val" id="pSalt">—</span></div>
-        <div class="row"><label>EVOO (2% Round / 4% Detroit)</label><span class="val" id="pEvoo">—</span></div>
+        <div class="row"><label>Bread Flour<span class="pct-tag">100%</span></label><span class="val" id="pFlour">—</span></div>
+        <div class="row"><label>Water (Cold 50–55°F)<span class="pct-tag">Hydr %</span></label><span class="val" id="pWater">—</span></div>
+        <div class="row"><label>Active Sourdough Starter<span class="pct-tag">Starter %</span></label><span class="val" id="pLevain">—</span></div>
+        <div class="row"><label>Fine Sea Salt<span class="pct-tag">2.5%</span></label><span class="val" id="pSalt">—</span></div>
+        <div class="row"><label>EVOO<span class="pct-tag">2–4%</span></label><span class="val" id="pEvoo">—</span></div>
         <div class="warn">Guardrail: Avoid stacking freezer flour + fridge water cold-starts (33–42°F) if targeting a 10–12 hr overnight rise at 68–72°F.</div>
         <details>
           <summary>San Marzano Sauce (Auto-Scaled)</summary>
@@ -432,8 +511,14 @@
     <section id="tab-loaf" class="tab-panel hidden">
       <div class="card">
         <h2>Loaf Master — 2-Loaf Hub</h2>
+        <div class="preset-row" id="loafPresets">
+          <button type="button" class="chip" data-lpreset="clear">Clear (0)</button>
+          <button type="button" class="chip" data-lpreset="2lean">2× Lean Batards</button>
+          <button type="button" class="chip" data-lpreset="2enrich">2× Enriched Batards</button>
+          <button type="button" class="chip" data-lpreset="both">2× Lean + 2× Enriched</button>
+        </div>
         <div class="row"><label>Lean Sourdough (900 g ea)</label><div class="stepper"><button type="button" class="step-btn" data-dir="-1" aria-label="Decrease">−</button><input class="num" type="number" id="lLeanQty" min="0" value="0" /><button type="button" class="step-btn" data-dir="1" aria-label="Increase">+</button></div></div>
-        <div class="row"><label>Soft Enriched (900 g ea)</label><div class="stepper"><button type="button" class="step-btn" data-dir="-1" aria-label="Decrease">−</button><input class="num" type="number" id="lSoftQty" min="0" value="0" /><button type="button" class="step-btn" data-dir="1" aria-label="Increase">+</button></div></div>
+        <div class="row"><label>Enriched Batard (900 g ea)<div class="sub-hint">Freestanding 12–24 hr cold retard · 435°F</div></label><div class="stepper"><button type="button" class="step-btn" data-dir="-1" aria-label="Decrease">−</button><input class="num" type="number" id="lSoftQty" min="0" value="0" /><button type="button" class="step-btn" data-dir="1" aria-label="Increase">+</button></div></div>
         <div class="row"><label>Starter % (Baseline)</label><div class="stepper"><button type="button" class="step-btn" data-dir="-1" aria-label="Decrease">−</button><input class="num" type="number" id="lStart" step="0.5" value="10" /><button type="button" class="step-btn" data-dir="1" aria-label="Increase">+</button></div></div>
       </div>
 
@@ -447,7 +532,7 @@
         <div class="row"><label>Seed Buffer to Keep (g)</label><div class="stepper"><button type="button" class="step-btn" data-dir="-1" aria-label="Decrease">−</button><input class="num" type="number" id="lSeed" min="5" value="50" /><button type="button" class="step-btn" data-dir="1" aria-label="Increase">+</button></div></div>
         <div class="row"><label>Feed Ratio (1:X:X)</label><div class="stepper"><button type="button" class="step-btn" data-dir="-1" aria-label="Decrease">−</button><input class="num" type="number" id="lRatio" min="1" step="0.5" value="2" /><button type="button" class="step-btn" data-dir="1" aria-label="Increase">+</button></div></div>
         <div class="row"><label>Lean Loaf Starter</label><span class="val" id="lLeanStarter">—</span></div>
-        <div class="row"><label>Soft Enriched Starter</label><span class="val" id="lSoftStarter">—</span></div>
+        <div class="row"><label>Enriched Batard Starter</label><span class="val" id="lSoftStarter">—</span></div>
         <div class="row"><label>Total Levain to Make</label><span class="val" id="lLevainMake" style="color:var(--accent)">—</span></div>
         <div class="row"><label>Mother Starter to Pull</label><span class="val" id="lMotherPull">—</span></div>
         <div class="row"><label>Flour / Water to Add (ea)</label><span class="val" id="lFeedEach">—</span></div>
@@ -490,6 +575,7 @@
       <div class="card">
         <h2>Overnight Bulk Timer (68–72°F)</h2>
         <div class="timer-display" id="timerDisplay">10:00:00</div>
+        <div class="eta-box" id="timerEta">Estimated finish: —</div>
         <div class="grid-3">
           <button class="secondary" id="timerStart">Start 10h</button>
           <button class="secondary" id="timer12">Set 12h</button>
@@ -538,7 +624,7 @@
       </div>
 
       <div class="card">
-        <h2>Freestanding Enriched Bread (2-Loaf Batch)</h2>
+        <h2>Enriched Batard (2-Loaf Batch)</h2>
         <details>
           <summary>8-Step Protocol &amp; Stop Criteria</summary>
           <div id="steps-soft"></div>
@@ -557,6 +643,18 @@
       </div>
     </section>
 
+      <div class="card">
+        <h2>Baker's Glossary (Quick Reference)</h2>
+        <details>
+          <summary>Tap for Plain-English Definitions</summary>
+          <div class="row"><label><strong>Hydration %</strong></label><span class="muted">Liquid weight ÷ flour weight</span></div>
+          <div class="row"><label><strong>1:X:X Feed Ratio</strong></label><span class="muted">Starter : Flour : Water (e.g. 1:2:2)</span></div>
+          <div class="row"><label><strong>Seed Buffer</strong></label><span class="muted">Starter kept in jar to feed next time</span></div>
+          <div class="row"><label><strong>Cold Retard</strong></label><span class="muted">Fridge proof (38–40°F) for flavor &amp; scoring</span></div>
+          <div class="row"><label><strong>Target pH (4.1–4.4)</strong></label><span class="muted">Fermentation readiness (optional meter)</span></div>
+        </details>
+      </div>
+
     <!-- BAKE LOG -->
     <section id="tab-log" class="tab-panel hidden">
       <div class="card">
@@ -567,7 +665,7 @@
               <option>Round Sourdough Pizza</option>
               <option>Detroit Style 10×14</option>
               <option>Lean Sourdough Bread</option>
-              <option>Freestanding Enriched Bread</option>
+              <option>Enriched Batard</option>
             </select>
           </div>
           <div><label>Ambient Temp (°F)</label><input type="number" id="logAmb" placeholder="70" /></div>
@@ -590,6 +688,13 @@
 
       <div class="card">
         <h2>Saved Bake History</h2>
+        <div class="preset-row" id="logFilters">
+          <button type="button" class="chip active" data-filter="ALL">All</button>
+          <button type="button" class="chip" data-filter="Round Sourdough Pizza">Round Pizza</button>
+          <button type="button" class="chip" data-filter="Detroit Style 10×14">Detroit</button>
+          <button type="button" class="chip" data-filter="Lean Sourdough Bread">Lean Batard</button>
+          <button type="button" class="chip" data-filter="Enriched Batard">Enriched Batard</button>
+        </div>
         <div id="logList"></div>
       </div>
     </section>
@@ -787,9 +892,122 @@
           .replace(/"/g, "&quot;");
       }
 
+
+      let activeLogFilter = "ALL";
+      let timerTargetEpoch = null;
+
+      function updateEtaDisplay() {
+        const etaEl = el("timerEta");
+        if (!etaEl) return;
+        if (!timerId || !timerTargetEpoch) {
+          const finish = new Date(Date.now() + timerSec * 1000);
+          etaEl.textContent = `If started now, finishes ~${finish.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
+          return;
+        }
+        const finish = new Date(timerTargetEpoch);
+        etaEl.textContent = `Estimated finish: ${finish.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
+      }
+
+      function renderProgressFor(key, containerId) {
+        const wrap = el(containerId);
+        if (!wrap || !wrap.parentElement) return;
+        const total = RECIPES[key].length;
+        const done = RECIPES[key].reduce((acc, _, i) => acc + (state.checks[`${key}_${i}`] ? 1 : 0), 0);
+        let bar = wrap.parentElement.querySelector(".prog-bar-wrap");
+        if (!bar) {
+          bar = document.createElement("div");
+          bar.className = "prog-bar-wrap";
+          wrap.parentElement.insertBefore(bar, wrap);
+        }
+        const pct = total ? Math.round((done / total) * 100) : 0;
+        bar.innerHTML = `<span>${done} / ${total} steps</span><div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div><button type="button" class="mini-btn" data-reset-steps="${key}">Reset</button>`;
+      }
+
+      document.addEventListener("click", (e) => {
+        const rst = e.target.closest("[data-reset-steps]");
+        if (rst) {
+          const k = rst.dataset.resetSteps;
+          RECIPES[k].forEach((_, i) => { delete state.checks[`${k}_${i}`]; });
+          saveState();
+          renderSteps(k, `steps-${k}`);
+          renderProgressFor(k, `steps-${k}`);
+          bindStepChecks();
+          return;
+        }
+        const delLog = e.target.closest("[data-del-log]");
+        if (delLog) {
+          const idx = Number(delLog.dataset.delLog);
+          if (!Number.isNaN(idx) && idx >= 0 && idx < state.logs.length) {
+            state.logs.splice(idx, 1);
+            saveState();
+            renderLogs();
+          }
+        }
+      });
+
+      function bindStepChecks() {
+        document.querySelectorAll("input[data-cid]").forEach(cb => {
+          cb.onchange = () => {
+            state.checks[cb.dataset.cid] = cb.checked;
+            saveState();
+            const key = cb.dataset.cid.split("_")[0];
+            renderProgressFor(key, `steps-${key}`);
+            bindStepChecks();
+          };
+        });
+      }
+
+      const pizzaPresetMap = {
+        clear: { p12: 0, p14: 0, p16: 0, pDet: 0 },
+        "2x14": { p12: 0, p14: 2, p16: 0, pDet: 0 },
+        "4x14_det": { p12: 0, p14: 4, p16: 0, pDet: 1 },
+        party: { p12: 0, p14: 6, p16: 0, pDet: 0 }
+      };
+      document.querySelectorAll("#pizzaPresets button[data-preset]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const cfg = pizzaPresetMap[btn.dataset.preset];
+          if (!cfg) return;
+          Object.entries(cfg).forEach(([id, v]) => { el(id).value = v; });
+          document.querySelectorAll("#pizzaPresets .chip").forEach(c => c.classList.toggle("active", c === btn));
+          calcPizza();
+        });
+      });
+
+      const loafPresetMap = {
+        clear: { lLeanQty: 0, lSoftQty: 0 },
+        "2lean": { lLeanQty: 2, lSoftQty: 0 },
+        "2enrich": { lLeanQty: 0, lSoftQty: 2 },
+        both: { lLeanQty: 2, lSoftQty: 2 }
+      };
+      document.querySelectorAll("#loafPresets button[data-lpreset]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const cfg = loafPresetMap[btn.dataset.lpreset];
+          if (!cfg) return;
+          Object.entries(cfg).forEach(([id, v]) => { el(id).value = v; });
+          document.querySelectorAll("#loafPresets .chip").forEach(c => c.classList.toggle("active", c === btn));
+          calcLoaf();
+        });
+      });
+
+      document.querySelectorAll("#logFilters button[data-filter]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeLogFilter = btn.dataset.filter;
+          document.querySelectorAll("#logFilters .chip").forEach(c => c.classList.toggle("active", c === btn));
+          renderLogs();
+        });
+      });
+
       function renderLogs() {
-        el("logList").innerHTML = state.logs.slice().reverse().map(l =>
-          `<div class="log-item"><strong>${escapeHtml(l.type)}</strong> · ${escapeHtml(l.date)}<br/>Ambient: ${escapeHtml(l.amb || "—")}°F · Mix: ${escapeHtml(l.temp || "—")}°F · Bulk: ${escapeHtml(l.bulk || "—")} · pH: ${escapeHtml(l.ph || "—")} · ${escapeHtml(l.win)}${l.notes ? `<div class="muted" style="margin-top:4px;">${escapeHtml(l.notes)}</div>` : ""}</div>`
+        const items = state.logs
+          .map((l, idx) => ({ l, idx }))
+          .filter(({ l }) => activeLogFilter === "ALL" || l.type === activeLogFilter)
+          .reverse();
+        if (!items.length) {
+          el("logList").innerHTML = `<div class="muted" style="padding:8px 0;">No entries match this filter yet.</div>`;
+          return;
+        }
+        el("logList").innerHTML = items.map(({ l, idx }) =>
+          `<div class="log-item"><div class="log-head"><strong>${escapeHtml(l.type)}</strong><button type="button" class="mini-btn danger" data-del-log="${idx}">Delete</button></div><div class="muted">${escapeHtml(l.date)}</div><br/>Ambient: ${escapeHtml(l.amb || "—")}°F · Mix: ${escapeHtml(l.temp || "—")}°F · Bulk: ${escapeHtml(l.bulk || "—")} · pH: ${escapeHtml(l.ph || "—")} · ${escapeHtml(l.win)}${l.notes ? `<div class="muted" style="margin-top:4px;">${escapeHtml(l.notes)}</div>` : ""}</div>`
         ).join("");
       }
 
@@ -799,11 +1017,11 @@
         const h = String(Math.floor(timerSec / 3600)).padStart(2, "0");
         const m = String(Math.floor((timerSec % 3600) / 60)).padStart(2, "0");
         const s = String(timerSec % 60).padStart(2, "0");
-        el("timerDisplay").textContent = `${h}:${m}:${s}`;
+        el("timerDisplay").textContent = `${h}:${m}:${s}`; updateEtaDisplay();
       }
       el("timerStart").addEventListener("click", () => {
-        if (timerId) { clearInterval(timerId); timerId = null; el("timerStart").textContent = "Resume"; return; }
-        el("timerStart").textContent = "Pause";
+        if (timerId) { clearInterval(timerId); timerId = null; timerTargetEpoch = null; el("timerStart").textContent = "Resume"; updateEtaDisplay(); return; }
+        el("timerStart").textContent = "Pause"; timerTargetEpoch = Date.now() + timerSec * 1000; updateEtaDisplay();
         timerId = setInterval(() => {
           if (timerSec > 0) { timerSec--; updateTimerText(); }
           else { clearInterval(timerId); timerId = null; el("timerStart").textContent = "Done!"; }
@@ -888,7 +1106,7 @@
       renderSteps("round", "steps-round");
       renderSteps("detroit", "steps-detroit");
       renderSteps("lean", "steps-lean");
-      renderSteps("soft", "steps-soft");
+      renderSteps("round", "steps-round"); renderSteps("detroit", "steps-detroit"); renderSteps("lean", "steps-lean"); renderSteps("soft", "steps-soft"); renderProgressFor("round", "steps-round"); renderProgressFor("detroit", "steps-detroit"); renderProgressFor("lean", "steps-lean"); renderProgressFor("soft", "steps-soft"); bindStepChecks();
       document.querySelectorAll("input[data-cid]").forEach(cb => {
         cb.addEventListener("change", () => { state.checks[cb.dataset.cid] = cb.checked; saveState(); });
       });
