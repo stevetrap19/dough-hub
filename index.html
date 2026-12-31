@@ -344,7 +344,7 @@
       -webkit-backdrop-filter: blur(14px);
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(6, 1fr);
       padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
     }
     nav.tabs button {
@@ -499,10 +499,10 @@
         <details>
           <summary>San Marzano Sauce (Auto-Scaled)</summary>
           <div class="row"><label>Cento San Marzano Tomatoes</label><span class="val" id="sTom">—</span></div>
-          <div class="row"><label>Chopped Garlic</label><span class="val" id="sGarlic">—</span></div>
           <div class="row"><label>Fine Sea Salt</label><span class="val" id="sSalt">—</span></div>
-          <div class="row"><label>Fresh Organic Basil Leaves</label><span class="val" id="sBasil">—</span></div>
-          <p class="note">No-cook: Hand-crush tomatoes, stir in garlic, salt &amp; torn basil; rest 30+ min.</p>
+          <div class="row"><label>Sugar</label><span class="val" id="sSugar">—</span></div>
+          <div class="row"><label>Garlic Powder</label><span class="val" id="sGarlic">—</span></div>
+          <p class="note">Per 28 oz tomatoes: 8 g salt, 8 g sugar, 4 g garlic powder (auto-scaled by pie count).</p>
         </details>
       </div>
     </section>
@@ -544,6 +544,52 @@
           <strong>Lean Sourdough (90/10 BF/WW · 68% Hydr):</strong> Baking steel + lava rock steam at 475–500°F (preheat 45–60 min), 20 min steam, then 20–25 min uncovered at 450°F (205–210°F internal).<br /><br />
           <strong>Freestanding Enriched (90/10 BF/AP · 60% Milk · 8% Butter):</strong> Stitch tightly into batards, cold-proof 12–24 hrs in rice-floured bannetons, steel + steam at 435°F (15 min steam + 20–25 min uncovered), pull at 195–202°F.
         </div>
+      </div>
+    </section>
+
+    <!-- PRETZELS -->
+    <section id="tab-pretzels" class="tab-panel hidden">
+      <div class="card">
+        <h2>Sourdough Pretzels — Baking Soda Bath</h2>
+        <div class="preset-row" id="pretzelPresets">
+          <button type="button" class="chip active" data-prpreset="12lg">12 × 6" (1,356 g)</button>
+          <button type="button" class="chip" data-prpreset="16lg">16 × 6" (1,808 g)</button>
+          <button type="button" class="chip" data-prpreset="8lg">8 × 6" (904 g)</button>
+          <button type="button" class="chip" data-prpreset="18sn">18 Snack (~75 g)</button>
+        </div>
+        <div class="row"><label>Pretzel Count</label><div class="stepper"><button type="button" class="step-btn" data-dir="-1" aria-label="Decrease">−</button><input class="num" type="number" id="prQty" min="1" value="12" /><button type="button" class="step-btn" data-dir="1" aria-label="Increase">+</button></div></div>
+        <div class="row"><label>Dough Weight per Pretzel (g)</label><div class="stepper"><button type="button" class="step-btn" data-dir="-1" aria-label="Decrease">−</button><input class="num" type="number" id="prWt" min="30" step="5" value="113" /><button type="button" class="step-btn" data-dir="1" aria-label="Increase">+</button></div></div>
+        <div class="row"><label>Hydration %</label><div class="stepper"><button type="button" class="step-btn" data-dir="-1" aria-label="Decrease">−</button><input class="num" type="number" id="prHyd" step="0.5" value="56" /><button type="button" class="step-btn" data-dir="1" aria-label="Increase">+</button></div></div>
+        <div class="row"><label>Active Starter %</label><div class="stepper"><button type="button" class="step-btn" data-dir="-1" aria-label="Decrease">−</button><input class="num" type="number" id="prStart" step="0.5" value="15" /><button type="button" class="step-btn" data-dir="1" aria-label="Increase">+</button></div></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="kpi"><div class="k-label">Total Pretzel Dough</div><div class="k-val" id="prTotal">1,356 g</div></div>
+        <div class="kpi accent"><div class="k-label">Bath (4% Soda)</div><div class="k-val" id="prBathKpi">1,500 g</div></div>
+      </div>
+
+      <div class="card">
+        <h2>Pretzel Ingredients (100% Flour Base)</h2>
+        <div class="row"><label>Bread Flour<span class="pct-tag">100%</span></label><span class="val" id="prFlour">—</span></div>
+        <div class="row"><label>Water (Cool 55–60°F)<span class="pct-tag">56%</span></label><span class="val" id="prWater">—</span></div>
+        <div class="row"><label>Active Sourdough Starter<span class="pct-tag">15%</span></label><span class="val" id="prLevain">—</span></div>
+        <div class="row"><label>Unsalted Butter (softened)<span class="pct-tag">6%</span></label><span class="val" id="prButter">—</span></div>
+        <div class="row"><label>Brown Sugar / Barley Malt<span class="pct-tag">3%</span></label><span class="val" id="prSugar">—</span></div>
+        <div class="row"><label>Fine Sea Salt<span class="pct-tag">2%</span></label><span class="val" id="prSalt">—</span></div>
+        <div class="warn" id="prMinWarn" style="display:none;">
+          <strong>Ooni Halo Pro Minimum:</strong> Dough is under <strong>1,250 g (1.25 kg)</strong>. The spiral hook engages best at 1.25 kg+—consider bumping to at least <strong>12 × 6" pretzels (1,356 g)</strong>.
+        </div>
+        <div class="guardrail">
+          <strong>Baking Soda Bath (Boiling):</strong> 1,500 g water + 60 g baking soda (4%) + 15 g brown sugar. Boil gently, dip <strong>20–30 sec</strong> per pretzel, lift with spider strainer, drain well, salt, score ¼", and bake at <strong>450°F (no steam)</strong> for <strong>12–15 min</strong>.
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Ooni Halo Pro Pretzel Protocol</h2>
+        <details open>
+          <summary>9-Step Protocol &amp; Stop Criteria</summary>
+          <div id="steps-pretzel"></div>
+        </details>
       </div>
     </section>
 
@@ -666,6 +712,7 @@
               <option>Detroit Style 10×14</option>
               <option>Lean Sourdough Bread</option>
               <option>Enriched Batard</option>
+              <option>Sourdough Pretzels</option>
             </select>
           </div>
           <div><label>Ambient Temp (°F)</label><input type="number" id="logAmb" placeholder="70" /></div>
@@ -694,6 +741,7 @@
           <button type="button" class="chip" data-filter="Detroit Style 10×14">Detroit</button>
           <button type="button" class="chip" data-filter="Lean Sourdough Bread">Lean Batard</button>
           <button type="button" class="chip" data-filter="Enriched Batard">Enriched Batard</button>
+          <button type="button" class="chip" data-filter="Sourdough Pretzels">Pretzels</button>
         </div>
         <div id="logList"></div>
       </div>
@@ -703,6 +751,7 @@
   <nav class="tabs" aria-label="Primary sections">
     <button type="button" class="active" data-tab="pizza"><span class="icon">🍕</span>Pizza</button>
     <button type="button" class="tab-btn" data-tab="loaf"><span class="icon">🍞</span>Loaves</button>
+    <button type="button" class="tab-btn" data-tab="pretzels"><span class="icon">🥨</span>Pretzels</button>
     <button type="button" class="tab-btn" data-tab="levain"><span class="icon">🫙</span>Levain</button>
     <button type="button" class="tab-btn" data-tab="recipes"><span class="icon">📋</span>Recipes</button>
     <button type="button" class="tab-btn" data-tab="log"><span class="icon">📝</span>Log</button>
@@ -776,6 +825,17 @@
           { t: "6. Cold Retard", m: "38–40°F (12–24 hrs)", d: "Cold-proof overnight so butter firms up for clean, shallow scoring.", s: "Firmed dough; shallow ear score holds shape." },
           { t: "7. Steel + Steam Bake", m: "435°F (15m steam + 20–25m)", d: "Cooler than lean bake so milk/honey don't scorch.", s: "Golden crust & 195–202°F internal." },
           { t: "8. Post-Bake Finish", m: "Room Temp", d: "Unpan onto wire rack, brush tops with ~15 g melted butter while hot.", s: "Satin-soft crust; cool 90+ min before slicing." }
+        ],
+        pretzel: [
+          { t: "1. Initial Mix (No Butter)", m: "90–100 RPM (~2–3 min)", d: "Combine water, starter, and brown sugar/malt; dissolve briefly, then add flour and salt.", s: "Stiff, shaggy mass with no dry flour." },
+          { t: "2. Fermentolyse", m: "Rest 20–30 min (Covered)", d: "Let the low-hydration dough rest so the flour fully hydrates before strengthening.", s: "20–30 min rest complete." },
+          { t: "3. Gluten Development", m: "120 RPM (~3–5 min)", d: "Mix until smooth and pulling cleanly from the bowl walls (avoid >130 RPM for >4 min).", s: "Smooth dough + clean bowl release." },
+          { t: "4. Butter Incorporation", m: "90–100 RPM (~2–3 min)", d: "Add softened butter in 2–3 additions until absorbed. Target 72–74°F DDT.", s: "Satin-smooth, tight dough." },
+          { t: "5. Bulk Fermentation", m: "68–72°F · ~8–12 hrs", d: "Cover tightly in oiled tub until puffy and 40–60% risen (use 10% starter for 12–14h).", s: "40–60% rise & target pH 4.2–4.5." },
+          { t: "6. Divide, Rest & Shape", m: "Bench Rest 15 min", d: "Divide (8× ~113 g large), roll into tight logs, rest 15 min, then roll 20–24" ropes and twist.", s: "Classic pretzel shape, ends tucked." },
+          { t: "7. Chill / Skin Formation", m: "38–40°F · 30–60 min uncovered", d: "Chill shaped pretzels on parchment uncovered to firm up and form a thin skin.", s: "Dry, firm exterior for clean dipping." },
+          { t: "8. Baking Soda Bath", m: "20–30 sec at gentle boil", d: "Dip in 1,500 g water + 60 g baking soda + 15 g brown sugar; lift with spider strainer & drain.", s: "Evenly poached, salted, ¼" belly score." },
+          { t: "9. Bake", m: "450°F (No Steam) · 12–15 min", d: "Bake on preheated sheet or steel until deep mahogany brown. Brush with melted butter if desired.", s: "Blistered dark-brown crust; cool 15+ min." }
         ]
       };
 
@@ -821,7 +881,7 @@
         el("pWater").textContent = fmt(flour * hyd);
         el("pLevain").textContent = fmt(recStarter);
         el("pSalt").textContent = fmt1(flour * 0.025);
-        el("pEvoo").textContent = fmt1(flour * evooPct);
+        el("pEvoo").textContent = total > 0 ? `${fmt1(flour * 0.02)} – ${fmt1(flour * 0.04)}` : "—";
 
         el("pRecStarter").textContent = fmt1(recStarter);
         el("pLevainMake").textContent = fmt1(levainMake);
@@ -830,9 +890,9 @@
 
         const mult = pies / 6;
         el("sTom").textContent = `${(28 * mult).toFixed(1)} oz`;
-        el("sGarlic").textContent = fmt1(16 * mult);
         el("sSalt").textContent = fmt1(8 * mult);
-        el("sBasil").textContent = `${Math.round(6 * mult * 10) / 10} leaves`;
+        el("sSugar").textContent = fmt1(8 * mult);
+        el("sGarlic").textContent = fmt1(4 * mult);
       }
 
       function calcLoaf() {
@@ -872,6 +932,26 @@
         el("lvWater").textContent = fmt1(addEach);
         el("lvTotal").textContent = fmt1(targetTotal);
         el("lvDiscard").textContent = fmt1(excess);
+      }
+
+      function calcPretzels() {
+        const qty = Math.max(0, +el("prQty").value || 0);
+        const wt = Math.max(0, +el("prWt").value || 113);
+        const total = qty * wt;
+        const hyd = (+el("prHyd").value || 56) / 100;
+        const st = (+el("prStart").value || 15) / 100;
+        const flour = total / (1 + hyd + st + 0.06 + 0.03 + 0.02);
+
+        el("prTotal").textContent = fmt(total);
+        el("prBathKpi").textContent = total > 1100 ? "3,000 g" : "1,500 g";
+        const warnEl = el("prMinWarn");
+        if (warnEl) warnEl.style.display = total > 0 && total < 1250 ? "block" : "none";
+        el("prFlour").textContent = fmt(flour);
+        el("prWater").textContent = fmt(flour * hyd);
+        el("prLevain").textContent = fmt(flour * st);
+        el("prButter").textContent = fmt1(flour * 0.06);
+        el("prSugar").textContent = fmt1(flour * 0.03);
+        el("prSalt").textContent = fmt1(flour * 0.02);
       }
 
       function calcCrackers() {
@@ -1070,8 +1150,24 @@
         input.dispatchEvent(new Event("input", { bubbles: true }));
       });
 
+      const pretzelPresetMap = {
+        "12lg": { prQty: 12, prWt: 113 },
+        "16lg": { prQty: 16, prWt: 113 },
+        "8lg": { prQty: 8, prWt: 113 },
+        "18sn": { prQty: 18, prWt: 75 }
+      };
+      document.querySelectorAll("#pretzelPresets button[data-prpreset]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const cfg = pretzelPresetMap[btn.dataset.prpreset];
+          if (!cfg) return;
+          Object.entries(cfg).forEach(([id, v]) => { el(id).value = v; });
+          document.querySelectorAll("#pretzelPresets .chip").forEach(c => c.classList.toggle("active", c === btn));
+          calcPretzels();
+        });
+      });
+
       document.querySelectorAll("input[type='number']").forEach(i => {
-        i.addEventListener("input", () => { calcPizza(); calcLoaf(); calcLevain(); calcCrackers(); });
+        i.addEventListener("input", () => { calcPizza(); calcLoaf(); calcLevain(); calcPretzels(); calcCrackers(); });
       });
 
       el("saveLog").addEventListener("click", () => {
@@ -1106,11 +1202,11 @@
       renderSteps("round", "steps-round");
       renderSteps("detroit", "steps-detroit");
       renderSteps("lean", "steps-lean");
-      renderSteps("round", "steps-round"); renderSteps("detroit", "steps-detroit"); renderSteps("lean", "steps-lean"); renderSteps("soft", "steps-soft"); renderProgressFor("round", "steps-round"); renderProgressFor("detroit", "steps-detroit"); renderProgressFor("lean", "steps-lean"); renderProgressFor("soft", "steps-soft"); bindStepChecks();
+      renderSteps("round", "steps-round"); renderSteps("detroit", "steps-detroit"); renderSteps("lean", "steps-lean"); renderSteps("soft", "steps-soft"); renderSteps("pretzel", "steps-pretzel"); renderProgressFor("round", "steps-round"); renderProgressFor("detroit", "steps-detroit"); renderProgressFor("lean", "steps-lean"); renderProgressFor("soft", "steps-soft"); renderProgressFor("pretzel", "steps-pretzel"); bindStepChecks();
       document.querySelectorAll("input[data-cid]").forEach(cb => {
         cb.addEventListener("change", () => { state.checks[cb.dataset.cid] = cb.checked; saveState(); });
       });
-      calcPizza(); calcLoaf(); calcLevain(); calcCrackers(); renderLogs(); updateTimerText();
+      calcPizza(); calcLoaf(); calcLevain(); calcPretzels(); calcCrackers(); renderLogs(); updateTimerText();
     })();
   </script>
 </body>
