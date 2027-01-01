@@ -442,7 +442,7 @@
     }
 
     .val { font-variant-numeric: tabular-nums; font-weight: 700; color: #f8fafc; }
-  
+
     .sched-bar {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -537,14 +537,6 @@
         <div class="warn" id="pHaloWarn" style="display:none;"><strong>Ooni Halo Pro Minimum:</strong> Dough is under <strong>1,250 g (1.25 kg)</strong>. Spiral-hook engagement is optimal at 1.25 kg+.</div>
         <div class="warn">Guardrail: Avoid stacking freezer flour + fridge water cold-starts (33–42°F) if targeting a 10–12 hr overnight rise at 68–72°F.</div>
         <details>
-          <summary>Round Sourdough Pizza — 7-Step Checklist &amp; Stop Criteria</summary>
-          <div id="steps-round-pizza"></div>
-        </details>
-        <details>
-          <summary>Detroit Style 10×14 — 7-Step Checklist &amp; Stop Criteria</summary>
-          <div id="steps-detroit-pizza"></div>
-        </details>
-        <details>
           <summary>San Marzano Sauce (Auto-Scaled)</summary>
           <div class="row"><label>Cento San Marzano Tomatoes</label><span class="val" id="sTom">—</span></div>
           <div class="row"><label>Fine Sea Salt</label><span class="val" id="sSalt">—</span></div>
@@ -553,18 +545,23 @@
           <p class="note">Per 28 oz tomatoes: 8 g salt, 8 g sugar, 4 g garlic powder (auto-scaled by pie count).</p>
         </details>
       </div>
-    
+
       <div class="card" id="pizzaProtocolCard">
         <h2>Protocol — Step-by-Step Instructions</h2>
         <div class="preset-row" id="pizzaProtoSwitch">
           <button type="button" class="chip active" data-pproto="round">Round Pizza (7 Steps)</button>
           <button type="button" class="chip" data-pproto="detroit">Detroit 10×14 (7 Steps)</button>
         </div>
-        <div id="pizza-proto-round"></div>
-        <div id="pizza-proto-detroit" class="hidden"></div>
+        <details id="pizza-proto-round-wrap" open>
+          <summary>Round Sourdough Pizza — 7-Step Checklist &amp; Stop Criteria</summary>
+          <div id="pizza-proto-round"></div>
+        </details>
+        <details id="pizza-proto-detroit-wrap" class="hidden" open>
+          <summary>Detroit Style 10×14 — 7-Step Checklist &amp; Stop Criteria</summary>
+          <div id="pizza-proto-detroit"></div>
+        </details>
       </div>
-
-</section>
+    </section>
 
     <!-- LOAF MASTER -->
     <section id="tab-loaf" class="tab-panel hidden">
@@ -605,32 +602,29 @@
       <div class="warn" id="lHaloWarn" style="display:none;"><strong>Ooni Halo Pro Minimum:</strong> Dough is under <strong>1,250 g (1.25 kg)</strong>. Spiral-hook engagement is optimal at 1.25 kg+.</div>
 
       <div class="card">
-        <h2>Bake Methods &amp; Step-by-Step Checklists</h2>
+        <h2>Bake Methods Overview</h2>
         <div class="guardrail">
           <strong>Lean Sourdough (90/10 BF/WW · 68% Hydr):</strong> Baking steel + lava rock steam at 475–500°F (preheat 45–60 min), 20 min steam, then 20–25 min uncovered at 450°F (205–210°F internal).<br /><br />
           <strong>Freestanding Enriched (90/10 BF/AP · 60% Milk · 8% Butter):</strong> Stitch tightly into batards, cold-proof 12–24 hrs in rice-floured bannetons, steel + steam at 435°F (15 min steam + 20–25 min uncovered), pull at 195–202°F.
         </div>
-        <details>
-          <summary>Lean Sourdough Bread — 7-Step Checklist &amp; Stop Criteria</summary>
-          <div id="steps-lean-loaf"></div>
-        </details>
-        <details>
-          <summary>Enriched Batard — 8-Step Checklist &amp; Stop Criteria</summary>
-          <div id="steps-soft-loaf"></div>
-        </details>
       </div>
-    
+
       <div class="card" id="loafProtocolCard">
         <h2>Protocol — Step-by-Step Instructions</h2>
         <div class="preset-row" id="loafProtoSwitch">
           <button type="button" class="chip active" data-lproto="lean">Lean Batard (7 Steps)</button>
           <button type="button" class="chip" data-lproto="soft">Enriched Batard (8 Steps)</button>
         </div>
-        <div id="loaf-proto-lean"></div>
-        <div id="loaf-proto-soft" class="hidden"></div>
+        <details id="loaf-proto-lean-wrap" open>
+          <summary>Lean Sourdough Bread — 7-Step Checklist &amp; Stop Criteria</summary>
+          <div id="loaf-proto-lean"></div>
+        </details>
+        <details id="loaf-proto-soft-wrap" class="hidden" open>
+          <summary>Enriched Batard — 8-Step Checklist &amp; Stop Criteria</summary>
+          <div id="loaf-proto-soft"></div>
+        </details>
       </div>
-
-</section>
+    </section>
 
     <!-- ALTERNATE BAKES (DATA-DRIVEN REGISTRY) -->
     <section id="tab-bakes" class="tab-panel hidden">
@@ -1017,10 +1011,10 @@
       };
 
       const CORE_STEP_CONTAINERS = {
-        round: ["steps-round", "steps-round-pizza", "pizza-proto-round"],
-        detroit: ["steps-detroit", "steps-detroit-pizza", "pizza-proto-detroit"],
-        lean: ["steps-lean", "steps-lean-loaf", "loaf-proto-lean"],
-        soft: ["steps-soft", "steps-soft-loaf", "loaf-proto-soft"]
+        round: ["steps-round", "pizza-proto-round"],
+        detroit: ["steps-detroit", "pizza-proto-detroit"],
+        lean: ["steps-lean", "loaf-proto-lean"],
+        soft: ["steps-soft", "loaf-proto-soft"]
       };
 
       function renderSteps(key, containerId, sourceObj = CORE_STEPS) {
@@ -1072,8 +1066,6 @@
             if (isAlt) {
               renderProgressFor(key, "steps-bake", ALTERNATE_BAKES[key].steps.length);
             } else {
-              const ids = CORE_STEP_CONTAINERS[key] || [`steps-${key}`];
-              ids.forEach(id => renderProgressFor(key, id, CORE_STEPS[key].length));
               renderCoreStepsEverywhere(key);
             }
             bindStepChecks();
@@ -1462,7 +1454,6 @@
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       });
 
-
       const SCHEDULES = {
         overnight: { label: "10–12h RT Bulk · 10% Starter", starterPct: 10 },
         cold_split: { label: "5–6h RT + Fridge · 15% Starter", starterPct: 15 },
@@ -1500,25 +1491,24 @@
         btn.addEventListener("click", () => applySchedule(btn.dataset.sched, true));
       });
 
-
       document.querySelectorAll("#pizzaProtoSwitch button[data-pproto]").forEach(btn => {
         btn.addEventListener("click", () => {
           const k = btn.dataset.pproto;
           document.querySelectorAll("#pizzaProtoSwitch .chip").forEach(c => c.classList.toggle("active", c === btn));
-          el("pizza-proto-round").classList.toggle("hidden", k !== "round");
-          el("pizza-proto-detroit").classList.toggle("hidden", k !== "detroit");
+          el("pizza-proto-round-wrap").classList.toggle("hidden", k !== "round");
+          el("pizza-proto-detroit-wrap").classList.toggle("hidden", k !== "detroit");
         });
       });
       document.querySelectorAll("#loafProtoSwitch button[data-lproto]").forEach(btn => {
         btn.addEventListener("click", () => {
           const k = btn.dataset.lproto;
           document.querySelectorAll("#loafProtoSwitch .chip").forEach(c => c.classList.toggle("active", c === btn));
-          el("loaf-proto-lean").classList.toggle("hidden", k !== "lean");
-          el("loaf-proto-soft").classList.toggle("hidden", k !== "soft");
+          el("loaf-proto-lean-wrap").classList.toggle("hidden", k !== "lean");
+          el("loaf-proto-soft-wrap").classList.toggle("hidden", k !== "soft");
         });
       });
 
-            renderCoreStepsEverywhere("round");
+      renderCoreStepsEverywhere("round");
       renderCoreStepsEverywhere("detroit");
       renderCoreStepsEverywhere("lean");
       renderCoreStepsEverywhere("soft");
@@ -1528,7 +1518,7 @@
       calcLevain();
       renderLogs();
       applySchedule(activeSchedule, true);
-            updateTimerText();
+      updateTimerText();
     })();
   </script>
 </body>
