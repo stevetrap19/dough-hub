@@ -537,6 +537,14 @@
         <div class="warn" id="pHaloWarn" style="display:none;"><strong>Ooni Halo Pro Minimum:</strong> Dough is under <strong>1,250 g (1.25 kg)</strong>. Spiral-hook engagement is optimal at 1.25 kg+.</div>
         <div class="warn">Guardrail: Avoid stacking freezer flour + fridge water cold-starts (33–42°F) if targeting a 10–12 hr overnight rise at 68–72°F.</div>
         <details>
+          <summary>Round Sourdough Pizza — 7-Step Checklist &amp; Stop Criteria</summary>
+          <div id="steps-round-pizza"></div>
+        </details>
+        <details>
+          <summary>Detroit Style 10×14 — 7-Step Checklist &amp; Stop Criteria</summary>
+          <div id="steps-detroit-pizza"></div>
+        </details>
+        <details>
           <summary>San Marzano Sauce (Auto-Scaled)</summary>
           <div class="row"><label>Cento San Marzano Tomatoes</label><span class="val" id="sTom">—</span></div>
           <div class="row"><label>Fine Sea Salt</label><span class="val" id="sSalt">—</span></div>
@@ -586,11 +594,19 @@
       <div class="warn" id="lHaloWarn" style="display:none;"><strong>Ooni Halo Pro Minimum:</strong> Dough is under <strong>1,250 g (1.25 kg)</strong>. Spiral-hook engagement is optimal at 1.25 kg+.</div>
 
       <div class="card">
-        <h2>Bake Methods</h2>
+        <h2>Bake Methods &amp; Step-by-Step Checklists</h2>
         <div class="guardrail">
           <strong>Lean Sourdough (90/10 BF/WW · 68% Hydr):</strong> Baking steel + lava rock steam at 475–500°F (preheat 45–60 min), 20 min steam, then 20–25 min uncovered at 450°F (205–210°F internal).<br /><br />
           <strong>Freestanding Enriched (90/10 BF/AP · 60% Milk · 8% Butter):</strong> Stitch tightly into batards, cold-proof 12–24 hrs in rice-floured bannetons, steel + steam at 435°F (15 min steam + 20–25 min uncovered), pull at 195–202°F.
         </div>
+        <details>
+          <summary>Lean Sourdough Bread — 7-Step Checklist &amp; Stop Criteria</summary>
+          <div id="steps-lean-loaf"></div>
+        </details>
+        <details>
+          <summary>Enriched Batard — 8-Step Checklist &amp; Stop Criteria</summary>
+          <div id="steps-soft-loaf"></div>
+        </details>
       </div>
     </section>
 
@@ -978,6 +994,13 @@
         }
       };
 
+      const CORE_STEP_CONTAINERS = {
+        round: ["steps-round", "steps-round-pizza"],
+        detroit: ["steps-detroit", "steps-detroit-pizza"],
+        lean: ["steps-lean", "steps-lean-loaf"],
+        soft: ["steps-soft", "steps-soft-loaf"]
+      };
+
       function renderSteps(key, containerId, sourceObj = CORE_STEPS) {
         const target = el(containerId);
         if (!target) return;
@@ -996,6 +1019,11 @@
           </div>`;
         }).join("");
         renderProgressFor(key, containerId, list.length);
+      }
+
+      function renderCoreStepsEverywhere(key) {
+        const ids = CORE_STEP_CONTAINERS[key] || [`steps-${key}`];
+        ids.forEach(id => renderSteps(key, id, CORE_STEPS));
       }
 
       function renderProgressFor(key, containerId, total) {
@@ -1019,9 +1047,13 @@
             saveState();
             const key = cb.dataset.cid.split("_")[0];
             const isAlt = Boolean(ALTERNATE_BAKES[key]);
-            const containerId = isAlt ? "steps-bake" : `steps-${key}`;
-            const total = isAlt ? ALTERNATE_BAKES[key].steps.length : CORE_STEPS[key].length;
-            renderProgressFor(key, containerId, total);
+            if (isAlt) {
+              renderProgressFor(key, "steps-bake", ALTERNATE_BAKES[key].steps.length);
+            } else {
+              const ids = CORE_STEP_CONTAINERS[key] || [`steps-${key}`];
+              ids.forEach(id => renderProgressFor(key, id, CORE_STEPS[key].length));
+              renderCoreStepsEverywhere(key);
+            }
             bindStepChecks();
           };
         });
@@ -1342,7 +1374,7 @@
           list.forEach((_, i) => { delete state.checks[`${k}_${i}`]; });
           saveState();
           if (isAlt) renderSteps(k, "steps-bake", ALTERNATE_BAKES);
-          else renderSteps(k, `steps-${k}`, CORE_STEPS);
+          else renderCoreStepsEverywhere(k);
           bindStepChecks();
           return;
         }
@@ -1446,10 +1478,10 @@
         btn.addEventListener("click", () => applySchedule(btn.dataset.sched, true));
       });
 
-      renderSteps("round", "steps-round", CORE_STEPS);
-      renderSteps("detroit", "steps-detroit", CORE_STEPS);
-      renderSteps("lean", "steps-lean", CORE_STEPS);
-      renderSteps("soft", "steps-soft", CORE_STEPS);
+      renderCoreStepsEverywhere("round");
+      renderCoreStepsEverywhere("detroit");
+      renderCoreStepsEverywhere("lean");
+      renderCoreStepsEverywhere("soft");
       renderBakeUI();
       calcPizza();
       calcLoaf();
