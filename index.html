@@ -345,7 +345,7 @@
       -webkit-backdrop-filter: blur(14px);
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
     }
     nav.tabs button {
@@ -442,6 +442,39 @@
     }
 
     .val { font-variant-numeric: tabular-nums; font-weight: 700; color: #f8fafc; }
+  
+    .sched-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    button.sched-btn {
+      background: var(--surface-3);
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 6px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.25;
+    }
+    button.sched-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+    button.sched-btn small {
+      display: block;
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 500;
+      margin-top: 2px;
+    }
+    button.sched-btn.active small { color: #fcd34d; }
+
   </style>
 </head>
 <body>
@@ -460,6 +493,11 @@
     <section id="tab-pizza" class="tab-panel">
       <div class="card">
         <h2>Pizza Master — Order &amp; Dough</h2>
+        <div class="sched-bar" id="pizzaSchedule">
+          <button type="button" class="sched-btn active" data-sched="overnight">Overnight 10–12h<small>68–72°F · 10%</small></button>
+          <button type="button" class="sched-btn" data-sched="cold_split">Cold Split<small>RT + Fridge · 15%</small></button>
+          <button type="button" class="sched-btn" data-sched="same_day">Accelerated<small>Same-Day · 20%</small></button>
+        </div>
         <div class="preset-row" id="pizzaPresets">
           <button type="button" class="chip" data-preset="clear">Clear (0)</button>
           <button type="button" class="chip" data-preset="2x14">2× 14" Pies</button>
@@ -484,7 +522,7 @@
         <div class="row"><label>Seed Buffer to Keep (g)</label><div class="stepper"><button type="button" class="step-btn" data-dir="-1" aria-label="Decrease">−</button><input class="num" type="number" id="pSeed" min="5" value="50" /><button type="button" class="step-btn" data-dir="1" aria-label="Increase">+</button></div></div>
         <div class="row"><label>Feed Ratio (1:X:X)</label><div class="stepper"><button type="button" class="step-btn" data-dir="-1" aria-label="Decrease">−</button><input class="num" type="number" id="pRatio" min="1" step="0.5" value="2" /><button type="button" class="step-btn" data-dir="1" aria-label="Increase">+</button></div></div>
         <div class="row"><label>Active Starter in Recipe</label><span class="val" id="pRecStarter">—</span></div>
-        <div class="row"><label>Total Levain to Make</label><span class="val" id="pLevainMake" style="color:var(--accent)">—</span></div>
+        <div class="row"><label>Total Starter to Make</label><span class="val" id="pLevainMake" style="color:var(--accent)">—</span></div>
         <div class="row"><label>Mother Starter to Pull</label><span class="val" id="pMotherPull">—</span></div>
         <div class="row"><label>Flour / Water to Add (ea)</label><span class="val" id="pFeedEach">—</span></div>
       </div>
@@ -496,6 +534,7 @@
         <div class="row"><label>Active Sourdough Starter<span class="pct-tag">Starter %</span></label><span class="val" id="pLevain">—</span></div>
         <div class="row"><label>Fine Sea Salt<span class="pct-tag">2.5%</span></label><span class="val" id="pSalt">—</span></div>
         <div class="row"><label>EVOO<span class="pct-tag">2–4%</span></label><span class="val" id="pEvoo">—</span></div>
+        <div class="warn" id="pHaloWarn" style="display:none;"><strong>Ooni Halo Pro Minimum:</strong> Dough is under <strong>1,250 g (1.25 kg)</strong>. Spiral-hook engagement is optimal at 1.25 kg+.</div>
         <div class="warn">Guardrail: Avoid stacking freezer flour + fridge water cold-starts (33–42°F) if targeting a 10–12 hr overnight rise at 68–72°F.</div>
         <details>
           <summary>San Marzano Sauce (Auto-Scaled)</summary>
@@ -512,6 +551,11 @@
     <section id="tab-loaf" class="tab-panel hidden">
       <div class="card">
         <h2>Loaf Master — 2-Loaf Hub</h2>
+        <div class="sched-bar" id="loafSchedule">
+          <button type="button" class="sched-btn active" data-sched="overnight">Overnight 10–12h<small>68–72°F · 10%</small></button>
+          <button type="button" class="sched-btn" data-sched="cold_split">Cold Split<small>RT + Fridge · 15%</small></button>
+          <button type="button" class="sched-btn" data-sched="same_day">Accelerated<small>Same-Day · 20%</small></button>
+        </div>
         <div class="preset-row" id="loafPresets">
           <button type="button" class="chip" data-lpreset="clear">Clear (0)</button>
           <button type="button" class="chip" data-lpreset="2lean">2× Lean Batards</button>
@@ -534,10 +578,12 @@
         <div class="row"><label>Feed Ratio (1:X:X)</label><div class="stepper"><button type="button" class="step-btn" data-dir="-1" aria-label="Decrease">−</button><input class="num" type="number" id="lRatio" min="1" step="0.5" value="2" /><button type="button" class="step-btn" data-dir="1" aria-label="Increase">+</button></div></div>
         <div class="row"><label>Lean Loaf Starter</label><span class="val" id="lLeanStarter">—</span></div>
         <div class="row"><label>Enriched Batard Starter</label><span class="val" id="lSoftStarter">—</span></div>
-        <div class="row"><label>Total Levain to Make</label><span class="val" id="lLevainMake" style="color:var(--accent)">—</span></div>
+        <div class="row"><label>Total Starter to Make</label><span class="val" id="lLevainMake" style="color:var(--accent)">—</span></div>
         <div class="row"><label>Mother Starter to Pull</label><span class="val" id="lMotherPull">—</span></div>
         <div class="row"><label>Flour / Water to Add (ea)</label><span class="val" id="lFeedEach">—</span></div>
       </div>
+
+      <div class="warn" id="lHaloWarn" style="display:none;"><strong>Ooni Halo Pro Minimum:</strong> Dough is under <strong>1,250 g (1.25 kg)</strong>. Spiral-hook engagement is optimal at 1.25 kg+.</div>
 
       <div class="card">
         <h2>Bake Methods</h2>
@@ -548,63 +594,58 @@
       </div>
     </section>
 
-    <!-- PRETZELS -->
-    <section id="tab-pretzels" class="tab-panel hidden">
+    <!-- ALTERNATE BAKES (DATA-DRIVEN REGISTRY) -->
+    <section id="tab-bakes" class="tab-panel hidden">
       <div class="card">
-        <h2>Sourdough Pretzels — Baking Soda Bath</h2>
-        <div class="preset-row" id="pretzelPresets">
-          <button type="button" class="chip active" data-prpreset="12lg">12 × 6" (1,356 g)</button>
-          <button type="button" class="chip" data-prpreset="16lg">16 × 6" (1,808 g)</button>
-          <button type="button" class="chip" data-prpreset="8lg">8 × 6" (904 g)</button>
-          <button type="button" class="chip" data-prpreset="18sn">18 Snack (~75 g)</button>
+        <h2>Alternate Bakes Registry</h2>
+        <div class="preset-row" id="bakeSelector">
+          <button type="button" class="chip active" data-bake="pretzels">🥨 Pretzels</button>
+          <button type="button" class="chip" data-bake="bagels">🥯 Bagels</button>
+          <button type="button" class="chip" data-bake="cinnamonRolls">🌀 Cinnamon Rolls</button>
+          <button type="button" class="chip" data-bake="crackers">🧀 Discard Crackers</button>
         </div>
-        <div class="row"><label>Pretzel Count</label><div class="stepper"><button type="button" class="step-btn" data-dir="-1" aria-label="Decrease">−</button><input class="num" type="number" id="prQty" min="1" value="12" /><button type="button" class="step-btn" data-dir="1" aria-label="Increase">+</button></div></div>
-        <div class="row"><label>Dough Weight per Pretzel (g)</label><div class="stepper"><button type="button" class="step-btn" data-dir="-1" aria-label="Decrease">−</button><input class="num" type="number" id="prWt" min="30" step="5" value="113" /><button type="button" class="step-btn" data-dir="1" aria-label="Increase">+</button></div></div>
-        <div class="row"><label>Hydration %</label><div class="stepper"><button type="button" class="step-btn" data-dir="-1" aria-label="Decrease">−</button><input class="num" type="number" id="prHyd" step="0.5" value="56" /><button type="button" class="step-btn" data-dir="1" aria-label="Increase">+</button></div></div>
-        <div class="row"><label>Active Starter %</label><div class="stepper"><button type="button" class="step-btn" data-dir="-1" aria-label="Decrease">−</button><input class="num" type="number" id="prStart" step="0.5" value="15" /><button type="button" class="step-btn" data-dir="1" aria-label="Increase">+</button></div></div>
+        <div id="bakePresets" class="preset-row"></div>
+        <div class="sched-bar" id="bakeSchedule">
+          <button type="button" class="sched-btn active" data-sched="overnight">Overnight 10–12h<small>68–72°F · 10%</small></button>
+          <button type="button" class="sched-btn" data-sched="cold_split">Cold Split<small>RT + Fridge · 15%</small></button>
+          <button type="button" class="sched-btn" data-sched="same_day">Accelerated<small>Same-Day · 20%</small></button>
+        </div>
+
+        <div id="bakeControls"></div>
       </div>
 
-      <div class="grid-2">
-        <div class="kpi"><div class="k-label">Total Pretzel Dough</div><div class="k-val" id="prTotal">1,356 g</div></div>
-        <div class="kpi accent"><div class="k-label">Bath (4% Soda)</div><div class="k-val" id="prBathKpi">1,500 g</div></div>
-      </div>
-
-      <div class="card">
-        <h2>Pretzel Ingredients (100% Flour Base)</h2>
-        <div class="row"><label>Bread Flour<span class="pct-tag">100%</span></label><span class="val" id="prFlour">—</span></div>
-        <div class="row"><label>Water (Cool 55–60°F)<span class="pct-tag">56%</span></label><span class="val" id="prWater">—</span></div>
-        <div class="row"><label>Active Sourdough Starter<span class="pct-tag">15%</span></label><span class="val" id="prLevain">—</span></div>
-        <div class="row"><label>Unsalted Butter (softened)<span class="pct-tag">6%</span></label><span class="val" id="prButter">—</span></div>
-        <div class="row"><label>Brown Sugar / Barley Malt<span class="pct-tag">3%</span></label><span class="val" id="prSugar">—</span></div>
-        <div class="row"><label>Fine Sea Salt<span class="pct-tag">2%</span></label><span class="val" id="prSalt">—</span></div>
-        <div class="warn" id="prMinWarn" style="display:none;">
-          <strong>Ooni Halo Pro Minimum:</strong> Dough is under <strong>1,250 g (1.25 kg)</strong>. The spiral hook engages best at 1.25 kg+—consider bumping to at least <strong>12 × 6" pretzels (1,356 g)</strong>.
-        </div>
-        <div class="guardrail">
-          <strong>Baking Soda Bath (Boiling):</strong> 1,500 g water + 60 g baking soda (4%) + 15 g brown sugar. Boil gently, dip <strong>20–30 sec</strong> per pretzel, lift with spider strainer, drain well, salt, score ¼ in, and bake at <strong>450°F (no steam)</strong> for <strong>12–15 min</strong>.
-        </div>
+      <div class="grid-2" id="bakeKpis">
+        <div class="kpi"><div class="k-label">Total Batch</div><div class="k-val" id="bTotal">—</div></div>
+        <div class="kpi accent"><div class="k-label" id="bMetaLabel">Bake Spec</div><div class="k-val" id="bMetaVal">—</div></div>
       </div>
 
       <div class="card">
-        <h2>Ooni Halo Pro Pretzel Protocol</h2>
+        <h2 id="bIngTitle">Ingredients (100% Flour Base)</h2>
+        <div id="bIngredients"></div>
+        <div class="warn" id="bHaloWarn" style="display:none;"></div>
+        <div class="guardrail" id="bExtrasNote"></div>
+      </div>
+
+      <div class="card">
+        <h2 id="bProtoTitle">Protocol</h2>
         <details open>
-          <summary>9-Step Protocol &amp; Stop Criteria</summary>
-          <div id="steps-pretzel"></div>
+          <summary id="bProtoSummary">Step-by-Step Checklist</summary>
+          <div id="steps-bake"></div>
         </details>
       </div>
     </section>
 
     <!-- LEVAIN PREP -->
-    <section id="tab-levain" class="tab-panel hidden">
+    <section id="tab-starter" class="tab-panel hidden">
       <div class="card">
-        <h2>Levain Prep (Fridge-to-Bake)</h2>
+        <h2>Starter Prep (Fridge-to-Bake)</h2>
         <div class="preset-row">
           <button class="chip" data-lv="100">2-Loaf (100g)</button>
           <button class="chip active" data-lv="200">4-Loaf (200g)</button>
           <button class="chip" data-lv="136">5-Pie Night (136g)</button>
           <button class="chip" data-lv="340">Big Bake (340g)</button>
         </div>
-        <div class="row"><label>Levain Needed (g)</label><div class="stepper"><button type="button" class="step-btn" data-dir="-1" aria-label="Decrease">−</button><input class="num" type="number" id="lvNeed" min="10" value="200" /><button type="button" class="step-btn" data-dir="1" aria-label="Increase">+</button></div></div>
+        <div class="row"><label>Starter Needed (g)</label><div class="stepper"><button type="button" class="step-btn" data-dir="-1" aria-label="Decrease">−</button><input class="num" type="number" id="lvNeed" min="10" value="200" /><button type="button" class="step-btn" data-dir="1" aria-label="Increase">+</button></div></div>
         <div class="row"><label>Seed Buffer to Keep (g)</label><div class="stepper"><button type="button" class="step-btn" data-dir="-1" aria-label="Decrease">−</button><input class="num" type="number" id="lvSeed" min="5" value="50" /><button type="button" class="step-btn" data-dir="1" aria-label="Increase">+</button></div></div>
         <div class="row"><label>Feed Ratio (1:X:X)</label><div class="stepper"><button type="button" class="step-btn" data-dir="-1" aria-label="Decrease">−</button><input class="num" type="number" id="lvRatio" min="1" step="0.5" value="2" /><button type="button" class="step-btn" data-dir="1" aria-label="Increase">+</button></div></div>
       </div>
@@ -630,30 +671,19 @@
         </div>
         <p class="note" style="text-align:center;">Check ~9–10 hrs if whole wheat is included. Target pH 4.1–4.4.</p>
       </div>
-    </section>
 
-    <!-- RECIPES -->
-    <section id="tab-recipes" class="tab-panel hidden">
       <div class="card">
-        <h2>Round Sourdough Pizza (Ooni Halo Pro)</h2>
-        <details open>
-          <summary>7-Step Protocol &amp; Stop Criteria</summary>
+        <h2>Core Protocols &amp; Glossary</h2>
+        <details>
+          <summary>Round Sourdough Pizza (7 Steps)</summary>
           <div id="steps-round"></div>
         </details>
-      </div>
-
-      <div class="card">
-        <h2>Detroit Style 10×14 Pizza (68% Hydr)</h2>
         <details>
-          <summary>7-Step Protocol &amp; Stop Criteria</summary>
+          <summary>Detroit Style 10×14 Pizza (7 Steps)</summary>
           <div id="steps-detroit"></div>
         </details>
-      </div>
-
-      <div class="card">
-        <h2>Lean Sourdough Bread (2-Loaf Batch)</h2>
         <details>
-          <summary>Bulk Options A–D Table</summary>
+          <summary>Lean Sourdough Bread (7 Steps + Bulk Table)</summary>
           <table class="mini">
             <thead><tr><th>Option</th><th>Starter</th><th>Temp / Time</th><th>Target pH</th></tr></thead>
             <tbody>
@@ -663,37 +693,14 @@
               <tr><td>D: Extended Cold</td><td>12–15%</td><td>70–72°F · 5h + 24–36h</td><td>4.1–4.35</td></tr>
             </tbody>
           </table>
-        </details>
-        <details>
-          <summary>7-Step Protocol &amp; Stop Criteria</summary>
           <div id="steps-lean"></div>
         </details>
-      </div>
-
-      <div class="card">
-        <h2>Enriched Batard (2-Loaf Batch)</h2>
         <details>
-          <summary>8-Step Protocol &amp; Stop Criteria</summary>
+          <summary>Enriched Batard (8 Steps)</summary>
           <div id="steps-soft"></div>
         </details>
-      </div>
-
-      <div class="card">
-        <h2>Discard Cheese Crackers (Scalable)</h2>
-        <div class="row"><label>Batch Multiplier (1× = 1 sheet)</label><div class="stepper"><button type="button" class="step-btn" data-dir="-1" aria-label="Decrease">−</button><input class="num" type="number" id="crMult" min="0.5" step="0.5" value="1" /><button type="button" class="step-btn" data-dir="1" aria-label="Increase">+</button></div></div>
-        <div class="row"><label>Sourdough Discard (100% hydr.)</label><span class="val" id="crDisc">200 g</span></div>
-        <div class="row"><label>Sharp Cheddar (shredded)</label><span class="val" id="crCheese">115 g</span></div>
-        <div class="row"><label>All-Purpose Flour</label><span class="val" id="crFlour">60 g</span></div>
-        <div class="row"><label>Unsalted Butter or EVOO</label><span class="val" id="crFat">28 g</span></div>
-        <div class="row"><label>Fine Sea Salt</label><span class="val" id="crSalt">4 g</span></div>
-        <div class="row"><label>Smoked Paprika (optional)</label><span class="val" id="crPap">2 g</span></div>
-      </div>
-    </section>
-
-      <div class="card">
-        <h2>Baker's Glossary (Quick Reference)</h2>
         <details>
-          <summary>Tap for Plain-English Definitions</summary>
+          <summary>Baker's Glossary</summary>
           <div class="row"><label><strong>Hydration %</strong></label><span class="muted">Liquid weight ÷ flour weight</span></div>
           <div class="row"><label><strong>1:X:X Feed Ratio</strong></label><span class="muted">Starter : Flour : Water (e.g. 1:2:2)</span></div>
           <div class="row"><label><strong>Seed Buffer</strong></label><span class="muted">Starter kept in jar to feed next time</span></div>
@@ -701,6 +708,7 @@
           <div class="row"><label><strong>Target pH (4.1–4.4)</strong></label><span class="muted">Fermentation readiness (optional meter)</span></div>
         </details>
       </div>
+    </section>
 
     <!-- BAKE LOG -->
     <section id="tab-log" class="tab-panel hidden">
@@ -714,6 +722,9 @@
               <option>Lean Sourdough Bread</option>
               <option>Enriched Batard</option>
               <option>Sourdough Pretzels</option>
+              <option>Sourdough Bagels</option>
+              <option>Sourdough Cinnamon Rolls</option>
+              <option>Discard Cheese Crackers</option>
             </select>
           </div>
           <div><label>Ambient Temp (°F)</label><input type="number" id="logAmb" placeholder="70" /></div>
@@ -743,6 +754,9 @@
           <button type="button" class="chip" data-filter="Lean Sourdough Bread">Lean Batard</button>
           <button type="button" class="chip" data-filter="Enriched Batard">Enriched Batard</button>
           <button type="button" class="chip" data-filter="Sourdough Pretzels">Pretzels</button>
+          <button type="button" class="chip" data-filter="Sourdough Bagels">Bagels</button>
+          <button type="button" class="chip" data-filter="Sourdough Cinnamon Rolls">Rolls</button>
+          <button type="button" class="chip" data-filter="Discard Cheese Crackers">Crackers</button>
         </div>
         <div id="logList"></div>
       </div>
@@ -752,15 +766,14 @@
   <nav class="tabs" aria-label="Primary sections">
     <button type="button" class="active" data-tab="pizza"><span class="icon">🍕</span>Pizza</button>
     <button type="button" class="tab-btn" data-tab="loaf"><span class="icon">🍞</span>Loaves</button>
-    <button type="button" class="tab-btn" data-tab="pretzels"><span class="icon">🥨</span>Pretzels</button>
-    <button type="button" class="tab-btn" data-tab="levain"><span class="icon">🫙</span>Levain</button>
-    <button type="button" class="tab-btn" data-tab="recipes"><span class="icon">📋</span>Recipes</button>
+    <button type="button" class="tab-btn" data-tab="bakes"><span class="icon">🥨</span>Bakes</button>
+    <button type="button" class="tab-btn" data-tab="starter"><span class="icon">🫙</span>Starter</button>
     <button type="button" class="tab-btn" data-tab="log"><span class="icon">📝</span>Log</button>
   </nav>
 
   <script>
     (function () {
-      const KEY = "dough_hub_pwa_v2";
+      const KEY = "dough_hub_pwa_v4";
       const DEFAULT_LOGS = [
         {
           date: "2026-12-26",
@@ -774,11 +787,15 @@
         }
       ];
 
-      let state = { logs: DEFAULT_LOGS.slice(), checks: {} };
+      let state = { logs: DEFAULT_LOGS.slice(), checks: {}, activeBake: "pretzels" };
       try {
         const parsed = JSON.parse(localStorage.getItem(KEY) || "null");
         if (parsed && Array.isArray(parsed.logs)) {
-          state = { logs: parsed.logs, checks: parsed.checks || {} };
+          state = {
+            logs: parsed.logs,
+            checks: parsed.checks || {},
+            activeBake: parsed.activeBake || "pretzels"
+          };
         }
       } catch (_) {}
 
@@ -788,8 +805,13 @@
       const el = (id) => document.getElementById(id);
       const fmt = (n) => `${Math.round(n).toLocaleString()} g`;
       const fmt1 = (n) => `${(Math.round(n * 10) / 10).toLocaleString()} g`;
+      const escapeHtml = (str) => String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
 
-      const RECIPES = {
+      const CORE_STEPS = {
         round: [
           { t: "1. Dissolve & Incorporate", m: "90–100 RPM (~3–4 min)", d: "Add cold water and active starter to bowl; mix to dissolve. Add flour and mix until shaggy.", s: "No dry flour remaining; shaggy mass formed." },
           { t: "2. Fermentolyse", m: "Rest 30 min (Covered)", d: "Cover bowl and let dough rest 30 minutes to hydrate flour.", s: "30-min rest complete; flour fully hydrated." },
@@ -822,28 +844,128 @@
           { t: "2. Gluten Development", m: "150–180 RPM (Med)", d: "Develop gluten before adding butter. No stretch-and-folds required.", s: "Clears bowl sides & early windowpane (4–6 min)." },
           { t: "3. Butter Incorporation", m: "120–140 RPM (Low-Med)", d: "Add softened, cubed butter in 3–4 additions until emulsified.", s: "Silky, glossy dough; pulls clean (4–5 min)." },
           { t: "4. Bulk Fermentation", m: "68–72°F (Overnight)", d: "Leave undisturbed in oiled tub ~10–12 hrs.", s: "60–75% rise, puffy dome & bubbly edges." },
-          { t: "5. Divide & Shape (Batard)", m: "Bench (Lightly Floured)", d: "Two 900 g pieces. Preshape rounds, rest 20 min, stitch tightly into batards and dust bannetons heavily with rice flour.", s: "Taut surface tension; holds batard height." },
+          { t: "5. Divide & Shape (Batard)", m: "Bench (Lightly Floured)", d: "Two 900 g pieces. Preshape rounds, rest 20 min, stitch tightly into batards.", s: "Taut surface tension; holds batard height." },
           { t: "6. Cold Retard", m: "38–40°F (12–24 hrs)", d: "Cold-proof overnight so butter firms up for clean, shallow scoring.", s: "Firmed dough; shallow ear score holds shape." },
           { t: "7. Steel + Steam Bake", m: "435°F (15m steam + 20–25m)", d: "Cooler than lean bake so milk/honey don't scorch.", s: "Golden crust & 195–202°F internal." },
           { t: "8. Post-Bake Finish", m: "Room Temp", d: "Unpan onto wire rack, brush tops with ~15 g melted butter while hot.", s: "Satin-soft crust; cool 90+ min before slicing." }
-        ],
-        pretzel: [
-          { t: "1. Initial Mix (No Butter)", m: "90–100 RPM (~2–3 min)", d: "Combine water, starter, and brown sugar/malt; dissolve briefly, then add flour and salt.", s: "Stiff, shaggy mass with no dry flour." },
-          { t: "2. Fermentolyse", m: "Rest 20–30 min (Covered)", d: "Let the low-hydration dough rest so the flour fully hydrates before strengthening.", s: "20–30 min rest complete." },
-          { t: "3. Gluten Development", m: "120 RPM (~3–5 min)", d: "Mix until smooth and pulling cleanly from the bowl walls (avoid >130 RPM for >4 min).", s: "Smooth dough + clean bowl release." },
-          { t: "4. Butter Incorporation", m: "90–100 RPM (~2–3 min)", d: "Add softened butter in 2–3 additions until absorbed. Target 72–74°F DDT.", s: "Satin-smooth, tight dough." },
-          { t: "5. Bulk Fermentation", m: "68–72°F · ~8–12 hrs", d: "Cover tightly in oiled tub until puffy and 40–60% risen (use 10% starter for 12–14h).", s: "40–60% rise & target pH 4.2–4.5." },
-          { t: "6. Divide, Rest & Shape", m: "Bench Rest 15 min", d: "Divide (8× ~113 g large), roll into tight logs, rest 15 min, then roll 20–24 in ropes and twist.", s: "Classic pretzel shape, ends tucked." },
-          { t: "7. Chill / Skin Formation", m: "38–40°F · 30–60 min uncovered", d: "Chill shaped pretzels on parchment uncovered to firm up and form a thin skin.", s: "Dry, firm exterior for clean dipping." },
-          { t: "8. Baking Soda Bath", m: "20–30 sec at gentle boil", d: "Dip in 1,500 g water + 60 g baking soda + 15 g brown sugar; lift with spider strainer & drain.", s: "Evenly poached, salted, ¼ in belly score." },
-          { t: "9. Bake", m: "450°F (No Steam) · 12–15 min", d: "Bake on preheated sheet or steel until deep mahogany brown. Brush with melted butter if desired.", s: "Blistered dark-brown crust; cool 15+ min." }
         ]
       };
 
-      function renderSteps(key, containerId) {
+      const ALTERNATE_BAKES = {
+        pretzels: {
+          mode: "dough",
+          label: "Sourdough Pretzels",
+          metaLabel: "Bath (4% Soda)",
+          qtyLabel: '6" Pretzel Count',
+          wtLabel: "Weight per Pretzel (g)",
+          defaultQty: 12,
+          defaultWt: 113,
+          hydration: 56,
+          starterPct: 10,
+          haloMinGrams: 1250,
+          extras: [
+            { label: "Unsalted Butter (softened)", pct: 6, tag: "6%" },
+            { label: "Brown Sugar / Barley Malt", pct: 3, tag: "3%" },
+            { label: "Fine Sea Salt", pct: 2, tag: "2%" }
+          ],
+          presets: [
+            { label: '12 × 6" (1,356 g)', qty: 12, wt: 113 },
+            { label: '16 × 6" (1,808 g)', qty: 16, wt: 113 },
+            { label: '8 × 6" (904 g)', qty: 8, wt: 113 },
+            { label: "18 Snack (~75 g)", qty: 18, wt: 75 }
+          ],
+          metaCalc: (total) => total > 1100 ? "3,000 g" : "1,500 g",
+          note: "<strong>Baking Soda Bath (Boiling):</strong> 1,500 g water + 60 g baking soda (4%) + 15 g brown sugar. Dip <strong>20–30 sec</strong>, drain with spider strainer, salt, score ¼ in belly, bake at <strong>450°F (no steam)</strong> for <strong>12–15 min</strong>.",
+          steps: [
+            { t: "1. Mix & Fermentolyse", m: "90–100 RPM + 20–30m rest", d: "Dissolve starter & malt/sugar in cool water, add flour & salt, rest covered.", s: "Stiff shaggy mass hydrated." },
+            { t: "2. Gluten & Butter", m: "120 RPM → 90–100 RPM", d: "Develop gluten, then fold in softened butter in 2–3 additions (DDT 72–74°F).", s: "Smooth, tight dough." },
+            { t: "3. Bulk & Shape", m: "68–72°F · 8–12h", d: "40–60% rise, divide, rest 15 min, roll 20–24 in ropes, twist 6 in pretzels.", s: "Ends tucked cleanly." },
+            { t: "4. Chill, Boil & Bake", m: "450°F · 12–15 min", d: "Chill 30–60 min uncovered, dip 20–30 sec in boiling soda bath, salt & score.", s: "Deep mahogany crust." }
+          ]
+        },
+        bagels: {
+          mode: "dough",
+          label: "Sourdough Bagels",
+          metaLabel: "Boil / Bake",
+          qtyLabel: "Bagel Count",
+          wtLabel: "Weight per Bagel (g)",
+          defaultQty: 10,
+          defaultWt: 130,
+          hydration: 55,
+          starterPct: 10,
+          haloMinGrams: 1250,
+          extras: [
+            { label: "Barley Malt Syrup / Honey", pct: 3, tag: "3%" },
+            { label: "Fine Sea Salt", pct: 2.2, tag: "2.2%" }
+          ],
+          presets: [
+            { label: "10 Bagels (1,300 g)", qty: 10, wt: 130 },
+            { label: "12 Bagels (1,560 g)", qty: 12, wt: 130 },
+            { label: "8 Bagels (1,040 g)", qty: 8, wt: 130 }
+          ],
+          metaCalc: () => "45s · 425°F",
+          note: "<strong>Malt/Honey Boil:</strong> Simmer water with 1–2 tbsp barley malt or honey. Boil <strong>45 sec/side</strong>, seed immediately, bake on steel/sheet at <strong>425°F</strong> for <strong>18–22 min</strong>.",
+          steps: [
+            { t: "1. Stiff Mix", m: "90–120 RPM (~5–7 min)", d: "Mix 55% hydration dough until firm, smooth, and resisting poke.", s: "Clean bowl release." },
+            { t: "2. Bulk & Shape", m: "68–72°F · 6–10h", d: "Rise ~40–50%, divide into 130 g balls, poke & stretch center hole.", s: "Wide center hole." },
+            { t: "3. Cold Retard", m: "38–40°F · 12–24h", d: "Refrigerate on parchment/cornmeal until firm.", s: "Floats when boiled." },
+            { t: "4. Boil & Bake", m: "425°F · 18–22 min", d: "Boil 45 sec per side, top with seeds, bake until glossy brown.", s: "Chewy crumb, crisp crust." }
+          ]
+        },
+        cinnamonRolls: {
+          mode: "dough",
+          label: "Sourdough Cinnamon Rolls",
+          metaLabel: "Pan / Bake",
+          qtyLabel: "Roll Count",
+          wtLabel: "Weight per Roll (g)",
+          defaultQty: 12,
+          defaultWt: 115,
+          hydration: 60,
+          starterPct: 10,
+          haloMinGrams: 1250,
+          extras: [
+            { label: "Unsalted Butter (softened)", pct: 10, tag: "10%" },
+            { label: "Sugar / Honey", pct: 8, tag: "8%" },
+            { label: "Eggs (beaten)", pct: 10, tag: "10%" },
+            { label: "Fine Sea Salt", pct: 1.8, tag: "1.8%" }
+          ],
+          presets: [
+            { label: "12 Rolls (1,380 g)", qty: 12, wt: 115 },
+            { label: "16 Rolls (1,840 g)", qty: 16, wt: 115 },
+            { label: "9 Rolls (1,035 g)", qty: 9, wt: 115 }
+          ],
+          metaCalc: () => "375°F · 22–26m",
+          note: "<strong>Filling Guide (12-roll pan):</strong> ~150 g brown sugar + 20 g cinnamon spread over 60 g softened butter. Finish warm with cream cheese glaze.",
+          steps: [
+            { t: "1. Enriched Mix", m: "100–140 RPM", d: "Develop gluten with flour, liquid, starter, sugar & egg, then emulsify butter.", s: "Glossy, elastic dough." },
+            { t: "2. Bulk & Roll", m: "68–72°F · 8–12h", d: "50–75% rise, roll into rectangle, spread butter/sugar/cinnamon, roll tight.", s: "Even spiral log." },
+            { t: "3. Proof & Bake", m: "375°F · 22–26 min", d: "Slice into 9×13 pan, proof until puffy, bake until golden & 195°F core.", s: "Tender, set center." }
+          ]
+        },
+        crackers: {
+          mode: "multiplier",
+          label: "Discard Cheese Crackers",
+          metaLabel: "Sheet Count",
+          defaultQty: 1,
+          presets: [
+            { label: "1× Sheet", qty: 1 },
+            { label: "2× Sheets", qty: 2 },
+            { label: "3× Sheets", qty: 3 }
+          ],
+          metaCalc: (m) => `${m}×`,
+          note: "<strong>Roll & Bake:</strong> Roll thin (~1.5 mm) on parchment, score squares, bake <strong>350°F</strong> for <strong>18–24 min</strong> until crisp.",
+          steps: [
+            { t: "1. Combine & Rest", m: "Mix + 15m rest", d: "Stir discard, shredded cheddar, flour, fat, salt & paprika into cohesive ball.", s: "No dry pockets." },
+            { t: "2. Roll, Score & Bake", m: "350°F · 18–24 min", d: "Roll paper-thin, dock/score, bake until edges brown; cool crisp.", s: "Snap-crisp texture." }
+          ]
+        }
+      };
+
+      function renderSteps(key, containerId, sourceObj = CORE_STEPS) {
         const target = el(containerId);
         if (!target) return;
-        target.innerHTML = RECIPES[key].map((s, idx) => {
+        const list = sourceObj[key] || [];
+        target.innerHTML = list.map((s, idx) => {
           const cid = `${key}_${idx}`;
           const checked = state.checks[cid] ? "checked" : "";
           return `<div class="step-item">
@@ -855,6 +977,128 @@
             </div>
           </div>`;
         }).join("");
+        renderProgressFor(key, containerId, list.length);
+      }
+
+      function renderProgressFor(key, containerId, total) {
+        const wrap = el(containerId);
+        if (!wrap || !wrap.parentElement) return;
+        const done = Array.from({ length: total }, (_, i) => state.checks[`${key}_${i}`] ? 1 : 0).reduce((a, b) => a + b, 0);
+        let bar = wrap.parentElement.querySelector(".prog-bar-wrap");
+        if (!bar) {
+          bar = document.createElement("div");
+          bar.className = "prog-bar-wrap";
+          wrap.parentElement.insertBefore(bar, wrap);
+        }
+        const pct = total ? Math.round((done / total) * 100) : 0;
+        bar.innerHTML = `<span>${done} / ${total} steps</span><div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div><button type="button" class="mini-btn" data-reset-steps="${key}">Reset</button>`;
+      }
+
+      function bindStepChecks() {
+        document.querySelectorAll("input[data-cid]").forEach(cb => {
+          cb.onchange = () => {
+            state.checks[cb.dataset.cid] = cb.checked;
+            saveState();
+            const key = cb.dataset.cid.split("_")[0];
+            const isAlt = Boolean(ALTERNATE_BAKES[key]);
+            const containerId = isAlt ? "steps-bake" : `steps-${key}`;
+            const total = isAlt ? ALTERNATE_BAKES[key].steps.length : CORE_STEPS[key].length;
+            renderProgressFor(key, containerId, total);
+            bindStepChecks();
+          };
+        });
+      }
+
+      function renderBakeUI() {
+        const key = ALTERNATE_BAKES[state.activeBake] ? state.activeBake : "pretzels";
+        const cfg = ALTERNATE_BAKES[key];
+
+        document.querySelectorAll("#bakeSelector .chip").forEach(c => {
+          c.classList.toggle("active", c.dataset.bake === key);
+        });
+
+        el("bakePresets").innerHTML = cfg.presets.map((p, i) =>
+          `<button type="button" class="chip ${i === 0 ? "active" : ""}" data-bpreset="${i}">${escapeHtml(p.label)}</button>`
+        ).join("");
+
+        if (cfg.mode === "multiplier") {
+          el("bakeControls").innerHTML = `
+            <div class="row"><label>Batch Multiplier (1× = 1 sheet)</label><div class="stepper"><button type="button" class="step-btn" data-dir="-1" aria-label="Decrease">−</button><input class="num" type="number" id="bMult" min="0.5" step="0.5" value="${cfg.defaultQty}" /><button type="button" class="step-btn" data-dir="1" aria-label="Increase">+</button></div></div>
+          `;
+        } else {
+          el("bakeControls").innerHTML = `
+            <div class="row"><label>${escapeHtml(cfg.qtyLabel)}</label><div class="stepper"><button type="button" class="step-btn" data-dir="-1" aria-label="Decrease">−</button><input class="num" type="number" id="bQty" min="1" value="${cfg.defaultQty}" /><button type="button" class="step-btn" data-dir="1" aria-label="Increase">+</button></div></div>
+            <div class="row"><label>${escapeHtml(cfg.wtLabel)}</label><div class="stepper"><button type="button" class="step-btn" data-dir="-1" aria-label="Decrease">−</button><input class="num" type="number" id="bWt" min="30" step="5" value="${cfg.defaultWt}" /><button type="button" class="step-btn" data-dir="1" aria-label="Increase">+</button></div></div>
+            <div class="row"><label>Hydration %</label><div class="stepper"><button type="button" class="step-btn" data-dir="-1" aria-label="Decrease">−</button><input class="num" type="number" id="bHyd" step="0.5" value="${cfg.hydration}" /><button type="button" class="step-btn" data-dir="1" aria-label="Increase">+</button></div></div>
+            <div class="row"><label>Active Starter %</label><div class="stepper"><button type="button" class="step-btn" data-dir="-1" aria-label="Decrease">−</button><input class="num" type="number" id="bStart" step="0.5" value="${cfg.starterPct}" /><button type="button" class="step-btn" data-dir="1" aria-label="Increase">+</button></div></div>
+          `;
+        }
+
+        el("bIngTitle").textContent = `${cfg.label} — Ingredients`;
+        el("bMetaLabel").textContent = cfg.metaLabel;
+        el("bExtrasNote").innerHTML = cfg.note;
+        el("bProtoTitle").textContent = `${cfg.label} Protocol`;
+        el("bProtoSummary").textContent = `${cfg.steps.length}-Step Checklist & Stop Criteria`;
+
+        if (el("bStart") && SCHEDULES[activeSchedule]) {
+          el("bStart").value = SCHEDULES[activeSchedule].starterPct;
+        }
+        renderSteps(key, "steps-bake", ALTERNATE_BAKES);
+        bindStepChecks();
+        calcAlternateBake();
+      }
+
+      function calcAlternateBake() {
+        const key = ALTERNATE_BAKES[state.activeBake] ? state.activeBake : "pretzels";
+        const cfg = ALTERNATE_BAKES[key];
+        const warnEl = el("bHaloWarn");
+
+        if (cfg.mode === "multiplier") {
+          const m = Math.max(0.5, +el("bMult")?.value || 1);
+          const rows = [
+            ["Sourdough Discard (100% hydr.)", "Base", fmt(200 * m)],
+            ["Sharp Cheddar (shredded)", "57.5%", fmt(115 * m)],
+            ["All-Purpose Flour", "30%", fmt(60 * m)],
+            ["Unsalted Butter or EVOO", "14%", fmt1(28 * m)],
+            ["Fine Sea Salt", "2%", fmt1(4 * m)],
+            ["Smoked Paprika (optional)", "1%", fmt1(2 * m)]
+          ];
+          el("bTotal").textContent = `${m}× Sheet`;
+          el("bMetaVal").textContent = cfg.metaCalc(m);
+          el("bIngredients").innerHTML = rows.map(([l, tag, v]) =>
+            `<div class="row"><label>${l}<span class="pct-tag">${tag}</span></label><span class="val">${v}</span></div>`
+          ).join("");
+          warnEl.style.display = "none";
+          return;
+        }
+
+        const qty = Math.max(0, +el("bQty")?.value || 0);
+        const wt = Math.max(0, +el("bWt")?.value || cfg.defaultWt);
+        const total = qty * wt;
+        const hyd = (+el("bHyd")?.value || cfg.hydration) / 100;
+        const st = (+el("bStart")?.value || cfg.starterPct) / 100;
+        const extraSum = cfg.extras.reduce((acc, e) => acc + e.pct / 100, 0);
+        const flour = total / (1 + hyd + st + extraSum);
+
+        el("bTotal").textContent = fmt(total);
+        el("bMetaVal").textContent = cfg.metaCalc(total);
+
+        const rows = [
+          ["Bread Flour", "100%", fmt(flour)],
+          ["Water", `${Math.round(hyd * 1000) / 10}%`, fmt(flour * hyd)],
+          ["Active Sourdough Starter", `${Math.round(st * 1000) / 10}%`, fmt(flour * st)],
+          ...cfg.extras.map(e => [e.label, e.tag, fmt1(flour * (e.pct / 100))])
+        ];
+        el("bIngredients").innerHTML = rows.map(([l, tag, v]) =>
+          `<div class="row"><label>${l}<span class="pct-tag">${tag}</span></label><span class="val">${v}</span></div>`
+        ).join("");
+
+        if (total > 0 && total < cfg.haloMinGrams) {
+          warnEl.style.display = "block";
+          warnEl.innerHTML = `<strong>Ooni Halo Pro Minimum:</strong> Batch is <strong>${fmt(total)}</strong> (under <strong>1,250 g</strong>). Bump quantity for cleaner spiral-hook mixing.`;
+        } else {
+          warnEl.style.display = "none";
+        }
       }
 
       function calcPizza() {
@@ -883,6 +1127,7 @@
         el("pLevain").textContent = fmt(recStarter);
         el("pSalt").textContent = fmt1(flour * 0.025);
         el("pEvoo").textContent = total > 0 ? `${fmt1(flour * 0.02)} – ${fmt1(flour * 0.04)}` : "—";
+        el("pHaloWarn").style.display = total > 0 && total < 1250 ? "block" : "none";
 
         el("pRecStarter").textContent = fmt1(recStarter);
         el("pLevainMake").textContent = fmt1(levainMake);
@@ -899,6 +1144,7 @@
       function calcLoaf() {
         const leanDough = (+el("lLeanQty").value || 0) * 900;
         const softDough = (+el("lSoftQty").value || 0) * 900;
+        const total = leanDough + softDough;
         const st = (+el("lStart").value || 10) / 100;
         const leanSt = (leanDough / (1 + 0.68 + st + 0.023)) * st;
         const softSt = (softDough / (1 + 0.60 + st + 0.08 + 0.035 + 0.021)) * st;
@@ -910,13 +1156,14 @@
         const mother = levainMake / (1 + 2 * ratio);
         const addEach = mother * ratio;
 
-        el("lTotal").textContent = fmt(leanDough + softDough);
+        el("lTotal").textContent = fmt(total);
         el("lStarterSum").textContent = fmt1(totalSt);
         el("lLeanStarter").textContent = fmt1(leanSt);
         el("lSoftStarter").textContent = fmt1(softSt);
         el("lLevainMake").textContent = fmt1(levainMake);
         el("lMotherPull").textContent = fmt1(mother);
         el("lFeedEach").textContent = `${fmt1(addEach)} ea`;
+        el("lHaloWarn").style.display = total > 0 && total < 1250 ? "block" : "none";
       }
 
       function calcLevain() {
@@ -935,108 +1182,89 @@
         el("lvDiscard").textContent = fmt1(excess);
       }
 
-      function calcPretzels() {
-        const qty = Math.max(0, +el("prQty").value || 0);
-        const wt = Math.max(0, +el("prWt").value || 113);
-        const total = qty * wt;
-        const hyd = (+el("prHyd").value || 56) / 100;
-        const st = (+el("prStart").value || 15) / 100;
-        const flour = total / (1 + hyd + st + 0.06 + 0.03 + 0.02);
-
-        el("prTotal").textContent = fmt(total);
-        el("prBathKpi").textContent = total > 1100 ? "3,000 g" : "1,500 g";
-        const warnEl = el("prMinWarn");
-        if (warnEl) warnEl.style.display = total > 0 && total < 1250 ? "block" : "none";
-        el("prFlour").textContent = fmt(flour);
-        el("prWater").textContent = fmt(flour * hyd);
-        el("prLevain").textContent = fmt(flour * st);
-        el("prButter").textContent = fmt1(flour * 0.06);
-        el("prSugar").textContent = fmt1(flour * 0.03);
-        el("prSalt").textContent = fmt1(flour * 0.02);
-      }
-
-      function calcCrackers() {
-        const m = Math.max(0, +el("crMult").value || 1);
-        el("crDisc").textContent = fmt(200 * m);
-        el("crCheese").textContent = fmt(115 * m);
-        el("crFlour").textContent = fmt(60 * m);
-        el("crFat").textContent = fmt(28 * m);
-        el("crSalt").textContent = fmt1(4 * m);
-        el("crPap").textContent = fmt1(2 * m);
-      }
-
-      function escapeHtml(str) {
-        return String(str || "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
-      }
-
-
       let activeLogFilter = "ALL";
-      let timerTargetEpoch = null;
+      function renderLogs() {
+        const items = state.logs
+          .map((l, idx) => ({ l, idx }))
+          .filter(({ l }) => activeLogFilter === "ALL" || l.type === activeLogFilter)
+          .reverse();
+        if (!items.length) {
+          el("logList").innerHTML = `<div class="muted" style="padding:8px 0;">No entries match this filter yet.</div>`;
+          return;
+        }
+        el("logList").innerHTML = items.map(({ l, idx }) =>
+          `<div class="log-item"><div class="log-head"><strong>${escapeHtml(l.type)}</strong><button type="button" class="mini-btn danger" data-del-log="${idx}">Delete</button></div><div class="muted">${escapeHtml(l.date)}</div><br/>Ambient: ${escapeHtml(l.amb || "—")}°F · Mix: ${escapeHtml(l.temp || "—")}°F · Bulk: ${escapeHtml(l.bulk || "—")} · pH: ${escapeHtml(l.ph || "—")} · ${escapeHtml(l.win)}${l.notes ? `<div class="muted" style="margin-top:4px;">${escapeHtml(l.notes)}</div>` : ""}</div>`
+        ).join("");
+      }
 
+      let timerSec = 10 * 3600;
+      let timerId = null;
+      let timerTargetEpoch = null;
       function updateEtaDisplay() {
         const etaEl = el("timerEta");
         if (!etaEl) return;
-        if (!timerId || !timerTargetEpoch) {
-          const finish = new Date(Date.now() + timerSec * 1000);
-          etaEl.textContent = `If started now, finishes ~${finish.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
-          return;
-        }
-        const finish = new Date(timerTargetEpoch);
-        etaEl.textContent = `Estimated finish: ${finish.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
+        const finish = new Date((timerId && timerTargetEpoch) ? timerTargetEpoch : (Date.now() + timerSec * 1000));
+        etaEl.textContent = (timerId && timerTargetEpoch)
+          ? `Estimated finish: ${finish.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`
+          : `If started now, finishes ~${finish.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
       }
-
-      function renderProgressFor(key, containerId) {
-        const wrap = el(containerId);
-        if (!wrap || !wrap.parentElement) return;
-        const total = RECIPES[key].length;
-        const done = RECIPES[key].reduce((acc, _, i) => acc + (state.checks[`${key}_${i}`] ? 1 : 0), 0);
-        let bar = wrap.parentElement.querySelector(".prog-bar-wrap");
-        if (!bar) {
-          bar = document.createElement("div");
-          bar.className = "prog-bar-wrap";
-          wrap.parentElement.insertBefore(bar, wrap);
-        }
-        const pct = total ? Math.round((done / total) * 100) : 0;
-        bar.innerHTML = `<span>${done} / ${total} steps</span><div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div><button type="button" class="mini-btn" data-reset-steps="${key}">Reset</button>`;
+      function updateTimerText() {
+        const h = String(Math.floor(timerSec / 3600)).padStart(2, "0");
+        const m = String(Math.floor((timerSec % 3600) / 60)).padStart(2, "0");
+        const s = String(timerSec % 60).padStart(2, "0");
+        el("timerDisplay").textContent = `${h}:${m}:${s}`;
+        updateEtaDisplay();
       }
+      el("timerStart").addEventListener("click", () => {
+        if (timerId) { clearInterval(timerId); timerId = null; timerTargetEpoch = null; el("timerStart").textContent = "Resume"; updateEtaDisplay(); return; }
+        el("timerStart").textContent = "Pause";
+        timerTargetEpoch = Date.now() + timerSec * 1000;
+        updateEtaDisplay();
+        timerId = setInterval(() => {
+          if (timerSec > 0) { timerSec--; updateTimerText(); }
+          else { clearInterval(timerId); timerId = null; el("timerStart").textContent = "Done!"; }
+        }, 1000);
+      });
+      el("timer12").addEventListener("click", () => { clearInterval(timerId); timerId = null; timerSec = 12 * 3600; el("timerStart").textContent = "Start 12h"; updateTimerText(); });
+      el("timerReset").addEventListener("click", () => { clearInterval(timerId); timerId = null; timerSec = 10 * 3600; el("timerStart").textContent = "Start 10h"; updateTimerText(); });
 
-      document.addEventListener("click", (e) => {
-        const rst = e.target.closest("[data-reset-steps]");
-        if (rst) {
-          const k = rst.dataset.resetSteps;
-          RECIPES[k].forEach((_, i) => { delete state.checks[`${k}_${i}`]; });
-          saveState();
-          renderSteps(k, `steps-${k}`);
-          renderProgressFor(k, `steps-${k}`);
-          bindStepChecks();
-          return;
-        }
-        const delLog = e.target.closest("[data-del-log]");
-        if (delLog) {
-          const idx = Number(delLog.dataset.delLog);
-          if (!Number.isNaN(idx) && idx >= 0 && idx < state.logs.length) {
-            state.logs.splice(idx, 1);
-            saveState();
-            renderLogs();
-          }
-        }
+      function switchTab(tabName) {
+        const panel = el("tab-" + tabName);
+        if (!panel) return;
+        document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+        panel.classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      document.querySelector("nav.tabs").addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-tab]");
+        if (btn) switchTab(btn.dataset.tab);
       });
 
-      function bindStepChecks() {
-        document.querySelectorAll("input[data-cid]").forEach(cb => {
-          cb.onchange = () => {
-            state.checks[cb.dataset.cid] = cb.checked;
-            saveState();
-            const key = cb.dataset.cid.split("_")[0];
-            renderProgressFor(key, `steps-${key}`);
-            bindStepChecks();
-          };
+      document.querySelectorAll("#bakeSelector button[data-bake]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.activeBake = btn.dataset.bake;
+          saveState();
+          renderBakeUI();
         });
-      }
+      });
+
+      el("bakePresets").addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-bpreset]");
+        if (!btn) return;
+        const cfg = ALTERNATE_BAKES[state.activeBake];
+        const preset = cfg?.presets?.[Number(btn.dataset.bpreset)];
+        if (!preset) return;
+        if (cfg.mode === "multiplier") {
+          const inp = el("bMult");
+          if (inp) inp.value = preset.qty;
+        } else {
+          if (el("bQty")) el("bQty").value = preset.qty;
+          if (el("bWt")) el("bWt").value = preset.wt;
+        }
+        el("bakePresets").querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c === btn));
+        calcAlternateBake();
+      });
 
       const pizzaPresetMap = {
         clear: { p12: 0, p14: 0, p16: 0, pDet: 0 },
@@ -1070,62 +1298,6 @@
         });
       });
 
-      document.querySelectorAll("#logFilters button[data-filter]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          activeLogFilter = btn.dataset.filter;
-          document.querySelectorAll("#logFilters .chip").forEach(c => c.classList.toggle("active", c === btn));
-          renderLogs();
-        });
-      });
-
-      function renderLogs() {
-        const items = state.logs
-          .map((l, idx) => ({ l, idx }))
-          .filter(({ l }) => activeLogFilter === "ALL" || l.type === activeLogFilter)
-          .reverse();
-        if (!items.length) {
-          el("logList").innerHTML = `<div class="muted" style="padding:8px 0;">No entries match this filter yet.</div>`;
-          return;
-        }
-        el("logList").innerHTML = items.map(({ l, idx }) =>
-          `<div class="log-item"><div class="log-head"><strong>${escapeHtml(l.type)}</strong><button type="button" class="mini-btn danger" data-del-log="${idx}">Delete</button></div><div class="muted">${escapeHtml(l.date)}</div><br/>Ambient: ${escapeHtml(l.amb || "—")}°F · Mix: ${escapeHtml(l.temp || "—")}°F · Bulk: ${escapeHtml(l.bulk || "—")} · pH: ${escapeHtml(l.ph || "—")} · ${escapeHtml(l.win)}${l.notes ? `<div class="muted" style="margin-top:4px;">${escapeHtml(l.notes)}</div>` : ""}</div>`
-        ).join("");
-      }
-
-      let timerSec = 10 * 3600;
-      let timerId = null;
-      function updateTimerText() {
-        const h = String(Math.floor(timerSec / 3600)).padStart(2, "0");
-        const m = String(Math.floor((timerSec % 3600) / 60)).padStart(2, "0");
-        const s = String(timerSec % 60).padStart(2, "0");
-        el("timerDisplay").textContent = `${h}:${m}:${s}`; updateEtaDisplay();
-      }
-      el("timerStart").addEventListener("click", () => {
-        if (timerId) { clearInterval(timerId); timerId = null; timerTargetEpoch = null; el("timerStart").textContent = "Resume"; updateEtaDisplay(); return; }
-        el("timerStart").textContent = "Pause"; timerTargetEpoch = Date.now() + timerSec * 1000; updateEtaDisplay();
-        timerId = setInterval(() => {
-          if (timerSec > 0) { timerSec--; updateTimerText(); }
-          else { clearInterval(timerId); timerId = null; el("timerStart").textContent = "Done!"; }
-        }, 1000);
-      });
-      el("timer12").addEventListener("click", () => { clearInterval(timerId); timerId = null; timerSec = 12 * 3600; el("timerStart").textContent = "Start 12h"; updateTimerText(); });
-      el("timerReset").addEventListener("click", () => { clearInterval(timerId); timerId = null; timerSec = 10 * 3600; el("timerStart").textContent = "Start 10h"; updateTimerText(); });
-
-      function switchTab(tabName) {
-        const panel = el("tab-" + tabName);
-        if (!panel) return;
-        document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
-        document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
-        panel.classList.remove("hidden");
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }
-
-      const navEl = document.querySelector("nav.tabs");
-      navEl.addEventListener("click", (e) => {
-        const btn = e.target.closest("button[data-tab]");
-        if (btn) switchTab(btn.dataset.tab);
-      });
-
       document.querySelectorAll("button[data-lv]").forEach(btn => {
         btn.addEventListener("click", () => {
           document.querySelectorAll("button[data-lv]").forEach(b => b.classList.remove("active"));
@@ -1135,40 +1307,58 @@
         });
       });
 
-
-      document.addEventListener("click", (e) => {
-        const btn = e.target.closest("button.step-btn");
-        if (!btn) return;
-        const wrap = btn.closest(".stepper");
-        const input = wrap ? wrap.querySelector("input[type='number']") : null;
-        if (!input) return;
-        const dir = Number(btn.dataset.dir) || 0;
-        const step = parseFloat(input.step) || 1;
-        const min = input.min !== "" ? parseFloat(input.min) : -Infinity;
-        const cur = parseFloat(input.value) || 0;
-        const next = Math.max(min, Math.round((cur + dir * step) * 100) / 100);
-        input.value = next;
-        input.dispatchEvent(new Event("input", { bubbles: true }));
-      });
-
-      const pretzelPresetMap = {
-        "12lg": { prQty: 12, prWt: 113 },
-        "16lg": { prQty: 16, prWt: 113 },
-        "8lg": { prQty: 8, prWt: 113 },
-        "18sn": { prQty: 18, prWt: 75 }
-      };
-      document.querySelectorAll("#pretzelPresets button[data-prpreset]").forEach(btn => {
+      document.querySelectorAll("#logFilters button[data-filter]").forEach(btn => {
         btn.addEventListener("click", () => {
-          const cfg = pretzelPresetMap[btn.dataset.prpreset];
-          if (!cfg) return;
-          Object.entries(cfg).forEach(([id, v]) => { el(id).value = v; });
-          document.querySelectorAll("#pretzelPresets .chip").forEach(c => c.classList.toggle("active", c === btn));
-          calcPretzels();
+          activeLogFilter = btn.dataset.filter;
+          document.querySelectorAll("#logFilters .chip").forEach(c => c.classList.toggle("active", c === btn));
+          renderLogs();
         });
       });
 
-      document.querySelectorAll("input[type='number']").forEach(i => {
-        i.addEventListener("input", () => { calcPizza(); calcLoaf(); calcLevain(); calcPretzels(); calcCrackers(); });
+      document.addEventListener("click", (e) => {
+        const rst = e.target.closest("[data-reset-steps]");
+        if (rst) {
+          const k = rst.dataset.resetSteps;
+          const isAlt = Boolean(ALTERNATE_BAKES[k]);
+          const list = isAlt ? ALTERNATE_BAKES[k].steps : CORE_STEPS[k];
+          list.forEach((_, i) => { delete state.checks[`${k}_${i}`]; });
+          saveState();
+          if (isAlt) renderSteps(k, "steps-bake", ALTERNATE_BAKES);
+          else renderSteps(k, `steps-${k}`, CORE_STEPS);
+          bindStepChecks();
+          return;
+        }
+        const delLog = e.target.closest("[data-del-log]");
+        if (delLog) {
+          const idx = Number(delLog.dataset.delLog);
+          if (!Number.isNaN(idx) && idx >= 0 && idx < state.logs.length) {
+            state.logs.splice(idx, 1);
+            saveState();
+            renderLogs();
+          }
+          return;
+        }
+        const stepBtn = e.target.closest("button.step-btn");
+        if (stepBtn) {
+          const wrap = stepBtn.closest(".stepper");
+          const input = wrap ? wrap.querySelector("input[type='number']") : null;
+          if (!input) return;
+          const dir = Number(stepBtn.dataset.dir) || 0;
+          const step = parseFloat(input.step) || 1;
+          const min = input.min !== "" ? parseFloat(input.min) : -Infinity;
+          const cur = parseFloat(input.value) || 0;
+          input.value = Math.max(min, Math.round((cur + dir * step) * 100) / 100);
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+      });
+
+      document.addEventListener("input", (e) => {
+        if (e.target.matches("input[type='number']")) {
+          calcPizza();
+          calcLoaf();
+          calcLevain();
+          calcAlternateBake();
+        }
       });
 
       el("saveLog").addEventListener("click", () => {
@@ -1190,7 +1380,8 @@
       el("exportCsv").addEventListener("click", () => {
         const headers = ["Date","Recipe","Ambient Temp","Post-Mix Temp","Bulk Time","Final pH","Windowpane","Notes"];
         const rows = state.logs.map(l => [l.date, l.type, l.amb||"", l.temp||"", l.bulk||"", l.ph||"", l.win||"", (l.notes||"").replace(/"/g,'""')].map(v => `"${v}"`).join(","));
-        const csv = [headers.join(","), ...rows].join("\n");
+        const csv = [headers.join(","), ...rows].join("
+");
         const blob = new Blob([csv], { type: "text/csv" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
@@ -1200,14 +1391,55 @@
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       });
 
-      renderSteps("round", "steps-round");
-      renderSteps("detroit", "steps-detroit");
-      renderSteps("lean", "steps-lean");
-      renderSteps("round", "steps-round"); renderSteps("detroit", "steps-detroit"); renderSteps("lean", "steps-lean"); renderSteps("soft", "steps-soft"); renderSteps("pretzel", "steps-pretzel"); renderProgressFor("round", "steps-round"); renderProgressFor("detroit", "steps-detroit"); renderProgressFor("lean", "steps-lean"); renderProgressFor("soft", "steps-soft"); renderProgressFor("pretzel", "steps-pretzel"); bindStepChecks();
-      document.querySelectorAll("input[data-cid]").forEach(cb => {
-        cb.addEventListener("change", () => { state.checks[cb.dataset.cid] = cb.checked; saveState(); });
+
+      const SCHEDULES = {
+        overnight: { label: "68–72°F · 10% Starter", starterPct: 10 },
+        cold_split: { label: "Cold Split · 15% Starter", starterPct: 15 },
+        same_day: { label: "Accelerated · 20% Starter", starterPct: 20 }
+      };
+      let activeSchedule = "overnight";
+      try {
+        const savedSched = localStorage.getItem("dough_hub_sched_v1");
+        if (savedSched && SCHEDULES[savedSched]) activeSchedule = savedSched;
+      } catch (_) {}
+
+      function applySchedule(schedKey, syncInputs = true) {
+        if (!SCHEDULES[schedKey]) return;
+        activeSchedule = schedKey;
+        try { localStorage.setItem("dough_hub_sched_v1", schedKey); } catch (_) {}
+        const pct = SCHEDULES[schedKey].starterPct;
+        document.querySelectorAll(".sched-bar").forEach(bar => {
+          bar.querySelectorAll("button[data-sched]").forEach(btn => {
+            btn.classList.toggle("active", btn.dataset.sched === schedKey);
+          });
+        });
+        const badge = document.querySelector("header .badge");
+        if (badge) badge.textContent = SCHEDULES[schedKey].label;
+        if (syncInputs) {
+          if (el("pStart")) el("pStart").value = pct;
+          if (el("lStart")) el("lStart").value = pct;
+          if (el("bStart")) el("bStart").value = pct;
+          calcPizza();
+          calcLoaf();
+          calcAlternateBake();
+        }
+      }
+
+      document.querySelectorAll(".sched-bar button[data-sched]").forEach(btn => {
+        btn.addEventListener("click", () => applySchedule(btn.dataset.sched, true));
       });
-      calcPizza(); calcLoaf(); calcLevain(); calcPretzels(); calcCrackers(); renderLogs(); updateTimerText();
+
+      renderSteps("round", "steps-round", CORE_STEPS);
+      renderSteps("detroit", "steps-detroit", CORE_STEPS);
+      renderSteps("lean", "steps-lean", CORE_STEPS);
+      renderSteps("soft", "steps-soft", CORE_STEPS);
+      renderBakeUI();
+      calcPizza();
+      calcLoaf();
+      calcLevain();
+      renderLogs();
+      applySchedule(activeSchedule, true);
+            updateTimerText();
     })();
   </script>
 </body>
