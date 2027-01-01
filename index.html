@@ -1380,8 +1380,7 @@
       el("exportCsv").addEventListener("click", () => {
         const headers = ["Date","Recipe","Ambient Temp","Post-Mix Temp","Bulk Time","Final pH","Windowpane","Notes"];
         const rows = state.logs.map(l => [l.date, l.type, l.amb||"", l.temp||"", l.bulk||"", l.ph||"", l.win||"", (l.notes||"").replace(/"/g,'""')].map(v => `"${v}"`).join(","));
-        const csv = [headers.join(","), ...rows].join("
-");
+        const csv = [headers.join(","), ...rows].join("\n");
         const blob = new Blob([csv], { type: "text/csv" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
