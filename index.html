@@ -485,7 +485,7 @@
         <h1>CrumbLogic</h1>
       </div>
     </div>
-    <span class="badge">68–72°F · 10% Starter</span>
+    <span class="badge">10–12h RT Bulk · 10% Starter</span>
   </header>
 
   <main>
@@ -494,9 +494,9 @@
       <div class="card">
         <h2>Pizza Master — Order &amp; Dough</h2>
         <div class="sched-bar" id="pizzaSchedule">
-          <button type="button" class="sched-btn active" data-sched="overnight">Overnight 10–12h<small>68–72°F · 10%</small></button>
-          <button type="button" class="sched-btn" data-sched="cold_split">Cold Split<small>RT + Fridge · 15%</small></button>
-          <button type="button" class="sched-btn" data-sched="same_day">Accelerated<small>Same-Day · 20%</small></button>
+          <button type="button" class="sched-btn active" data-sched="overnight">Overnight 10–12h RT<small>RT Bulk · 68–72°F · 10%</small></button>
+          <button type="button" class="sched-btn" data-sched="cold_split">Cold Split (RT + Cold)<small>5–6h RT + 12–16h Fridge · 15%</small></button>
+          <button type="button" class="sched-btn" data-sched="same_day">Accelerated (Same-Day)<small>3.5–4.5h Warm RT · 20%</small></button>
         </div>
         <div class="preset-row" id="pizzaPresets">
           <button type="button" class="chip" data-preset="clear">Clear (0)</button>
@@ -552,9 +552,9 @@
       <div class="card">
         <h2>Loaf Master — 2-Loaf Hub</h2>
         <div class="sched-bar" id="loafSchedule">
-          <button type="button" class="sched-btn active" data-sched="overnight">Overnight 10–12h<small>68–72°F · 10%</small></button>
-          <button type="button" class="sched-btn" data-sched="cold_split">Cold Split<small>RT + Fridge · 15%</small></button>
-          <button type="button" class="sched-btn" data-sched="same_day">Accelerated<small>Same-Day · 20%</small></button>
+          <button type="button" class="sched-btn active" data-sched="overnight">Overnight 10–12h RT<small>RT Bulk · 68–72°F · 10%</small></button>
+          <button type="button" class="sched-btn" data-sched="cold_split">Cold Split (RT + Cold)<small>5–6h RT + 12–16h Fridge · 15%</small></button>
+          <button type="button" class="sched-btn" data-sched="same_day">Accelerated (Same-Day)<small>3.5–4.5h Warm RT · 20%</small></button>
         </div>
         <div class="preset-row" id="loafPresets">
           <button type="button" class="chip" data-lpreset="clear">Clear (0)</button>
@@ -606,9 +606,9 @@
         </div>
         <div id="bakePresets" class="preset-row"></div>
         <div class="sched-bar" id="bakeSchedule">
-          <button type="button" class="sched-btn active" data-sched="overnight">Overnight 10–12h<small>68–72°F · 10%</small></button>
-          <button type="button" class="sched-btn" data-sched="cold_split">Cold Split<small>RT + Fridge · 15%</small></button>
-          <button type="button" class="sched-btn" data-sched="same_day">Accelerated<small>Same-Day · 20%</small></button>
+          <button type="button" class="sched-btn active" data-sched="overnight">Overnight 10–12h RT<small>RT Bulk · 68–72°F · 10%</small></button>
+          <button type="button" class="sched-btn" data-sched="cold_split">Cold Split (RT + Cold)<small>5–6h RT + 12–16h Fridge · 15%</small></button>
+          <button type="button" class="sched-btn" data-sched="same_day">Accelerated (Same-Day)<small>3.5–4.5h Warm RT · 20%</small></button>
         </div>
 
         <div id="bakeControls"></div>
@@ -875,7 +875,7 @@
             { label: "18 Snack (~75 g)", qty: 18, wt: 75 }
           ],
           metaCalc: (total) => total > 1100 ? "3,000 g" : "1,500 g",
-          note: "<strong>Baking Soda Bath (Boiling):</strong> 1,500 g water + 60 g baking soda (4%) + 15 g brown sugar. Dip <strong>20–30 sec</strong>, drain with spider strainer, salt, score ¼ in belly, bake at <strong>450°F (no steam)</strong> for <strong>12–15 min</strong>.",
+          note: "<strong>Full Instructions:</strong> Mix at 90–100 RPM (~3 min), rest 20–30 min, add salt &amp; mix at 120 RPM to gluten, fold in softened butter at 90–100 RPM. Bulk 8–12h at 68–72°F (or 5h RT + cold retard), divide &amp; roll 20–24 in ropes, twist into 6 in pretzels. Chill uncovered 30–60 min. Boil in 1,500 g water + 60 g baking soda (4%) + 15 g brown sugar for <strong>20–30 sec</strong>, lift with spider strainer, salt, score ¼ in belly, and bake at <strong>450°F (no steam)</strong> for <strong>12–15 min</strong> until deep mahogany.",
           steps: [
             { t: "1. Mix & Fermentolyse", m: "90–100 RPM + 20–30m rest", d: "Dissolve starter & malt/sugar in cool water, add flour & salt, rest covered.", s: "Stiff shaggy mass hydrated." },
             { t: "2. Gluten & Butter", m: "120 RPM → 90–100 RPM", d: "Develop gluten, then fold in softened butter in 2–3 additions (DDT 72–74°F).", s: "Smooth, tight dough." },
@@ -904,7 +904,7 @@
             { label: "8 Bagels (1,040 g)", qty: 8, wt: 130 }
           ],
           metaCalc: () => "45s · 425°F",
-          note: "<strong>Malt/Honey Boil:</strong> Simmer water with 1–2 tbsp barley malt or honey. Boil <strong>45 sec/side</strong>, seed immediately, bake on steel/sheet at <strong>425°F</strong> for <strong>18–22 min</strong>.",
+          note: "<strong>Full Instructions:</strong> Mix stiff 55% hydration dough at 90–120 RPM (~5–7 min) until smooth &amp; tight. Bulk 6–10h at 68–72°F (40–50% rise), divide into 130 g balls, poke &amp; stretch center holes, then cold-proof 12–24h at 38–40°F on parchment/cornmeal. Bring water + 1–2 tbsp barley malt or honey to a gentle boil; boil <strong>45 sec/side</strong>, seed immediately, and bake on steel/sheet at <strong>425°F</strong> for <strong>18–22 min</strong> until glossy golden-brown.",
           steps: [
             { t: "1. Stiff Mix", m: "90–120 RPM (~5–7 min)", d: "Mix 55% hydration dough until firm, smooth, and resisting poke.", s: "Clean bowl release." },
             { t: "2. Bulk & Shape", m: "68–72°F · 6–10h", d: "Rise ~40–50%, divide into 130 g balls, poke & stretch center hole.", s: "Wide center hole." },
@@ -935,7 +935,7 @@
             { label: "9 Rolls (1,035 g)", qty: 9, wt: 115 }
           ],
           metaCalc: () => "375°F · 22–26m",
-          note: "<strong>Filling Guide (12-roll pan):</strong> ~150 g brown sugar + 20 g cinnamon spread over 60 g softened butter. Finish warm with cream cheese glaze.",
+          note: "<strong>Full Instructions:</strong> Mix flour, liquid, starter, sugar &amp; egg at 100–140 RPM, then emulsify softened butter until glossy. Bulk 8–12h at 68–72°F (50–75% rise). Roll into a rectangle, spread 60 g softened butter + ~150 g brown sugar + 20 g cinnamon, roll tight, slice into a greased 9×13 pan, and proof until puffy. Bake at <strong>375°F</strong> for <strong>22–26 min</strong> (195°F core); finish warm with cream cheese glaze.",
           steps: [
             { t: "1. Enriched Mix", m: "100–140 RPM", d: "Develop gluten with flour, liquid, starter, sugar & egg, then emulsify butter.", s: "Glossy, elastic dough." },
             { t: "2. Bulk & Roll", m: "68–72°F · 8–12h", d: "50–75% rise, roll into rectangle, spread butter/sugar/cinnamon, roll tight.", s: "Even spiral log." },
@@ -953,7 +953,7 @@
             { label: "3× Sheets", qty: 3 }
           ],
           metaCalc: (m) => `${m}×`,
-          note: "<strong>Roll & Bake:</strong> Roll thin (~1.5 mm) on parchment, score squares, bake <strong>350°F</strong> for <strong>18–24 min</strong> until crisp.",
+          note: "<strong>Full Instructions:</strong> Stir discard, shredded cheddar, flour, butter/EVOO, salt &amp; paprika into a cohesive ball; rest 15 min. Roll paper-thin (~1.5 mm) between parchment sheets, transfer flat, dock or score into squares, and bake at <strong>350°F</strong> for <strong>18–24 min</strong> until edges brown and crackers snap crisp when cooled.",
           steps: [
             { t: "1. Combine & Rest", m: "Mix + 15m rest", d: "Stir discard, shredded cheddar, flour, fat, salt & paprika into cohesive ball.", s: "No dry pockets." },
             { t: "2. Roll, Score & Bake", m: "350°F · 18–24 min", d: "Roll paper-thin, dock/score, bake until edges brown; cool crisp.", s: "Snap-crisp texture." }
@@ -1392,9 +1392,9 @@
 
 
       const SCHEDULES = {
-        overnight: { label: "68–72°F · 10% Starter", starterPct: 10 },
-        cold_split: { label: "Cold Split · 15% Starter", starterPct: 15 },
-        same_day: { label: "Accelerated · 20% Starter", starterPct: 20 }
+        overnight: { label: "10–12h RT Bulk · 10% Starter", starterPct: 10 },
+        cold_split: { label: "5–6h RT + Fridge · 15% Starter", starterPct: 15 },
+        same_day: { label: "3.5–4.5h Same-Day · 20% Starter", starterPct: 20 }
       };
       let activeSchedule = "overnight";
       try {
