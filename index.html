@@ -553,7 +553,18 @@
           <p class="note">Per 28 oz tomatoes: 8 g salt, 8 g sugar, 4 g garlic powder (auto-scaled by pie count).</p>
         </details>
       </div>
-    </section>
+    
+      <div class="card" id="pizzaProtocolCard">
+        <h2>Protocol — Step-by-Step Instructions</h2>
+        <div class="preset-row" id="pizzaProtoSwitch">
+          <button type="button" class="chip active" data-pproto="round">Round Pizza (7 Steps)</button>
+          <button type="button" class="chip" data-pproto="detroit">Detroit 10×14 (7 Steps)</button>
+        </div>
+        <div id="pizza-proto-round"></div>
+        <div id="pizza-proto-detroit" class="hidden"></div>
+      </div>
+
+</section>
 
     <!-- LOAF MASTER -->
     <section id="tab-loaf" class="tab-panel hidden">
@@ -608,7 +619,18 @@
           <div id="steps-soft-loaf"></div>
         </details>
       </div>
-    </section>
+    
+      <div class="card" id="loafProtocolCard">
+        <h2>Protocol — Step-by-Step Instructions</h2>
+        <div class="preset-row" id="loafProtoSwitch">
+          <button type="button" class="chip active" data-lproto="lean">Lean Batard (7 Steps)</button>
+          <button type="button" class="chip" data-lproto="soft">Enriched Batard (8 Steps)</button>
+        </div>
+        <div id="loaf-proto-lean"></div>
+        <div id="loaf-proto-soft" class="hidden"></div>
+      </div>
+
+</section>
 
     <!-- ALTERNATE BAKES (DATA-DRIVEN REGISTRY) -->
     <section id="tab-bakes" class="tab-panel hidden">
@@ -995,10 +1017,10 @@
       };
 
       const CORE_STEP_CONTAINERS = {
-        round: ["steps-round", "steps-round-pizza"],
-        detroit: ["steps-detroit", "steps-detroit-pizza"],
-        lean: ["steps-lean", "steps-lean-loaf"],
-        soft: ["steps-soft", "steps-soft-loaf"]
+        round: ["steps-round", "steps-round-pizza", "pizza-proto-round"],
+        detroit: ["steps-detroit", "steps-detroit-pizza", "pizza-proto-detroit"],
+        lean: ["steps-lean", "steps-lean-loaf", "loaf-proto-lean"],
+        soft: ["steps-soft", "steps-soft-loaf", "loaf-proto-soft"]
       };
 
       function renderSteps(key, containerId, sourceObj = CORE_STEPS) {
@@ -1478,7 +1500,25 @@
         btn.addEventListener("click", () => applySchedule(btn.dataset.sched, true));
       });
 
-      renderCoreStepsEverywhere("round");
+
+      document.querySelectorAll("#pizzaProtoSwitch button[data-pproto]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const k = btn.dataset.pproto;
+          document.querySelectorAll("#pizzaProtoSwitch .chip").forEach(c => c.classList.toggle("active", c === btn));
+          el("pizza-proto-round").classList.toggle("hidden", k !== "round");
+          el("pizza-proto-detroit").classList.toggle("hidden", k !== "detroit");
+        });
+      });
+      document.querySelectorAll("#loafProtoSwitch button[data-lproto]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const k = btn.dataset.lproto;
+          document.querySelectorAll("#loafProtoSwitch .chip").forEach(c => c.classList.toggle("active", c === btn));
+          el("loaf-proto-lean").classList.toggle("hidden", k !== "lean");
+          el("loaf-proto-soft").classList.toggle("hidden", k !== "soft");
+        });
+      });
+
+            renderCoreStepsEverywhere("round");
       renderCoreStepsEverywhere("detroit");
       renderCoreStepsEverywhere("lean");
       renderCoreStepsEverywhere("soft");
